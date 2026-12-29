@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT 분해하기 · 2일차 — 그 확률은 누가 계산하나?</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --ink:#1b2333; --sub:#5b6577; --line:#e3e7ee; --bg:#ffffff; --page:#eef1f5;
+    --accent:#e8772e; --accent-soft:#fdf0e6; --blue:#2f6fde; --blue-soft:#e8f0fd;
+    --green:#1f9d6b; --red:#d64545;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--page);overflow:hidden;
+    font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;color:var(--ink)}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #deck{width:1280px;height:720px;position:relative;transform-origin:center center}
+  .slide{position:absolute;inset:0;background:var(--bg);border-radius:6px;box-shadow:0 10px 40px rgba(20,30,50,.12);
+    padding:64px 80px 56px;display:none;flex-direction:column;overflow:hidden}
+  .slide.active{display:flex}
+  .slide .kicker{font-size:20px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin-bottom:12px}
+  .slide h1{font-size:60px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+  .slide h2{font-size:44px;line-height:1.25;font-weight:800;letter-spacing:-.02em;margin-bottom:28px}
+  .slide h3{font-size:26px;font-weight:700;margin-bottom:12px}
+  .slide p,.slide li{font-size:28px;line-height:1.55}
+  .slide ul,.slide ol{padding-left:1.2em}
+  .slide li{margin:6px 0}
+  .sub{color:var(--sub)}
+  .small{font-size:22px !important}
+  .tiny{font-size:18px !important;color:var(--sub)}
+  .grow{flex:1}
+  .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;height:100%}
+  .row{display:flex;gap:28px}
+  .col{flex:1;min-width:0}
+  .box{border:1.5px solid var(--line);border-radius:14px;padding:22px 26px;background:#fff}
+  .box.accent{border-color:var(--accent);background:var(--accent-soft)}
+  .box.blue{border-color:var(--blue);background:var(--blue-soft)}
+  .big-q{font-size:64px;font-weight:800;line-height:1.3;letter-spacing:-.02em}
+  .hl{background:linear-gradient(transparent 58%,#ffd9b8 58%)}
+  .tag{display:inline-block;font-size:18px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--blue-soft);color:var(--blue);margin-right:8px}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .prompt{font-size:30px;padding:24px 28px;border-radius:14px;background:#f6f7f9;border:1.5px solid var(--line)}
+  .prompt::before{content:"입력 ▸ ";color:var(--sub);font-size:22px}
+  table{border-collapse:collapse;width:100%;font-size:24px}
+  th,td{border-bottom:1.5px solid var(--line);padding:12px 14px;text-align:left}
+  table.tight th,table.tight td{padding:7px 12px}
+  th{font-size:20px;color:var(--sub);font-weight:700}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .section{background:var(--ink);color:#fff}
+  .section .kicker{color:#ffb27a}
+  .section h1{color:#fff}
+  .section p{color:#c9d1de}
+  .title{background:linear-gradient(135deg,#1b2333 0%,#2a3550 100%);color:#fff}
+  .title h1{color:#fff;font-size:68px}
+  .title p{color:#c9d1de}
+  .footer{position:absolute;left:80px;right:80px;bottom:22px;display:flex;justify-content:space-between;font-size:15px;color:#9aa3b2}
+  .section .footer,.title .footer{color:#6f7a8e}
+  .formula{font-size:40px;text-align:center;padding:28px;font-family:"Times New Roman",serif}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 8px}
+  .frac>span:first-child{border-bottom:2px solid var(--ink);padding:0 8px 4px}
+  .frac>span:last-child{padding-top:4px}
+  .reveal{filter:blur(9px);cursor:pointer;transition:filter .25s}
+  .reveal.shown{filter:none}
+  .hint{font-size:16px;color:var(--sub)}
+  .tok{display:inline-block;padding:4px 8px;margin:3px 2px;border-radius:6px;font-size:28px}
+  .t0{background:#ffe0c2}.t1{background:#cfe3ff}.t2{background:#d4f2e2}.t3{background:#f3d7f2}.t4{background:#fff2b3}
+  .ids{font-size:26px;color:var(--blue)}
+  /* flow */
+  .flow{display:flex;align-items:stretch;gap:0;margin-top:10px}
+  .step{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:16px 8px;background:#fff;text-align:center;position:relative}
+  .step b{display:block;font-size:19px;word-break:keep-all;margin-bottom:6px}
+  .step span{font-size:17px;color:var(--sub);line-height:1.4;display:block}
+  .step.on{border-color:var(--accent);background:var(--accent-soft)}
+  .arrow{width:22px;display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:26px}
+  /* bars */
+  .bars{display:flex;flex-direction:column;gap:12px}
+  .bar{display:flex;align-items:center;gap:14px;font-size:24px}
+  .bar .lab{width:130px;text-align:right}
+  .bar .trk{flex:1;height:34px;background:#f1f3f6;border-radius:8px;overflow:hidden}
+  .bar .fil{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .25s}
+  .bar .val{width:84px;font-variant-numeric:tabular-nums;text-align:right}
+  .btn{font:inherit;font-size:22px;font-weight:700;padding:12px 22px;border-radius:10px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .die{width:86px;height:86px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:48px;font-weight:800;color:#fff}
+  .die.r{background:var(--red)} .die.b{background:var(--blue)}
+  /* day 2 */
+  .slide p,.slide li,.slide td,.step span{word-break:keep-all}
+  td.see{background:var(--accent-soft);color:var(--accent);text-align:center}
+  td.no{background:#f1f3f6;color:#9aa3b2;text-align:center}
+  /* progress + controls */
+  #progress{position:fixed;left:0;top:0;height:4px;background:var(--accent);transition:width .2s;z-index:5}
+  #nav{position:fixed;right:18px;bottom:14px;display:flex;gap:8px;align-items:center;z-index:5;font-size:14px;color:#7a8496}
+  #nav button{font:inherit;width:36px;height:36px;border-radius:8px;border:1px solid #d5dae2;background:#fff;cursor:pointer;font-size:16px}
+  #notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(20,26,38,.96);color:#e8ecf3;
+    padding:18px 28px 22px;font-size:17px;line-height:1.6;display:none;z-index:6}
+  #notes.on{display:block}
+  #notes h4{font-size:13px;letter-spacing:.08em;color:#ffb27a;margin-bottom:6px}
+  #help{position:fixed;left:18px;bottom:14px;font-size:13px;color:#8a93a3;z-index:5}
+  .footer .fnum{visibility:hidden}
+  #help{transition:opacity 1s}
+  #help.gone{opacity:0}
+  @media print{
+    .footer .fnum{visibility:visible}
+    @page{size:1280px 720px;margin:0}
+    html,body{overflow:visible;background:#fff}
+    #stage{position:static;display:block}
+    #deck{transform:none !important;width:auto;height:auto}
+    .slide{display:flex !important;position:relative;width:1280px;height:720px;page-break-after:always;box-shadow:none;border-radius:0}
+    .reveal{filter:none}
+    #progress,#nav,#notes,#help{display:none !important}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+
+<!-- 1 -->
+<section class="slide title" data-notes="인사. 지난 금요일에 맨 바깥 껍질(토큰, 확률)을 벗겼고, 오늘은 그 안의 계산기를 연다고 말한다.">
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <div class="kicker">지능형 IoT 시스템 분석 및 설계 · 제주 대면강의 2일차</div>
+    <h1>ChatGPT 분해하기<br>그 확률은 누가 계산하나?</h1>
+    <p style="margin-top:28px;font-size:26px">2027년 1월 11일 (월)</p>
+  </div>
+</section>
+
+<section class="slide" data-notes="30초만. 오늘은 두 번째 껍질. 동영상 강의의 뒷부분(LLM)과 이어진다.">
+  <div class="kicker">5일 로드맵</div>
+  <h2>바깥에서 안으로, 한 겹씩 벗긴다</h2>
+  <table>
+    <tr><th>일차</th><th>오늘의 질문</th><th>벗길 껍질</th></tr>
+    <tr class="sub"><td>1일차 1/8 금 ✓</td><td>질문을 치면 무슨 일이 일어나나?</td><td>토큰 · 임베딩 · 다음 토큰 확률</td></tr>
+    <tr style="background:var(--accent-soft)"><td><b>2일차</b> 1/11 월</td><td><b>그 확률은 누가 계산하나?</b></td><td>Transformer · attention</td></tr>
+    <tr><td>3일차 1/12 화</td><td>그전에는 왜 이렇게 하지 않았나?</td><td>CNN · RNN · seq2seq</td></tr>
+    <tr><td>4일차 1/13 수</td><td>그 숫자들은 어떻게 정해졌나?</td><td>손실 · 경사하강법 · 역전파</td></tr>
+    <tr><td>5일차 1/14 목</td><td>사진과 영상은 어떻게 알아보나?</td><td>ViT · 멀티모달 · VideoLLM</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="약 5분. 지난 시간에 받은 한 문장 정리 2–3개를 먼저 읽어 준다. 세 질문을 던지고 학생이 답한 뒤, 흐린 답을 하나씩 클릭해 연다.">
+  <div class="kicker">지난 시간 되짚기 · 5분</div>
+  <h2>주말 동안 안 잊었나요?</h2>
+  <table>
+    <tr><th>질문</th><th>답 (클릭하면 보입니다)</th></tr>
+    <tr><td>모델은 글자를 보나?</td><td><span class="reveal" onclick="this.classList.add('shown')">아니다. <b>토큰(숫자 ID)</b>을 본다</span></td></tr>
+    <tr><td>'고양이'와 '강아지'가 비슷한지 어떻게 재나?</td><td><span class="reveal" onclick="this.classList.add('shown')">벡터의 <b>코사인 유사도</b>로 잰다</span></td></tr>
+    <tr><td>같은 질문에 답이 매번 다른 이유는?</td><td><span class="reveal" onclick="this.classList.add('shown')"><b>확률표에서 뽑기</b> 때문이다</span></td></tr>
+  </table>
+  <div class="box accent" style="margin-top:28px"><p>지난번 주사위 표는 <b>강사가 만들어 왔다</b>. 진짜 모델에서는 누가 만들까?</p></div>
+</section>
+
+<section class="slide" data-notes="칠판에 크게 적는다. 3–4명에게 예상을 듣고 칠판 구석에 남겨 둔다.">
+  <div class="center">
+    <div class="kicker">오늘의 질문</div>
+    <div class="big-q">"제주도는" 다음의 확률표<br><span class="hl">누가, 어떻게 계산할까?</span></div>
+    <p class="sub" style="margin-top:36px">힌트: 단어 하나만 보면 안 되고, 앞의 말을 전부 봐야 한다</p>
+  </div>
+</section>
+
+<section class="slide" data-notes="오늘도 코딩 없이 시연, 손계산, 토론만 한다.">
+  <div class="kicker">오늘의 흐름</div>
+  <h2>세 시간, 세 단계</h2>
+  <div class="row grow">
+    <div class="col box"><span class="tag">1교시 · 45분</span><h3 style="margin-top:14px">돌아보기</h3><p class="small">'배'는 무슨 뜻?<br>관심 점수 10점 나누기</p><p class="small" style="margin-top:16px"><b>뜻은 주변 단어가 정한다</b></p></div>
+    <div class="col box"><span class="tag">2교시 · 50분</span><h3 style="margin-top:14px">계산하기</h3><p class="small">Query · Key · Value<br>attention 손계산</p><p class="small" style="margin-top:16px"><b>관련된 만큼 가져와 섞는다</b></p></div>
+    <div class="col box"><span class="tag">3교시 · 45분</span><h3 style="margin-top:14px">조립하기</h3><p class="small">진짜 GPT-2 속 들여다보기<br>감귤 하우스 IoT 토론</p><p class="small" style="margin-top:16px"><b>쌓으면 Transformer</b></p></div>
+  </div>
+</section>
+
+<!-- ============ 1교시 ============ -->
+<section class="slide section" data-notes="1교시 시작.">
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <div class="kicker">1교시 · 45분</div>
+    <h1>단어의 뜻은<br>주변 단어가 정한다</h1>
+  </div>
+</section>
+
+<section class="slide" data-notes="약 6분. 임시 채팅에서 세 문장을 한 줄씩 넣는다. 먼저 학생에게 답을 묻고, 그다음 ChatGPT에 묻는다. 셋 다 맞히는 것이 보통이다. 핵심 질문: 글자가 똑같은데 어떻게 구별했을까?">
+  <div class="kicker">시연 1</div>
+  <h2>똑같은 글자 '배', 뜻은 어떻게 알까?</h2>
+  <div class="prompt" style="font-size:26px">다음 문장에서 '배'가 무슨 뜻인지 한 단어로만 답해 줘.</div>
+  <div class="row" style="margin-top:28px">
+    <div class="col box"><h3>① 달콤한 배</h3><p class="small">"시장에서 달콤한 <b>배</b>를 샀다."</p></div>
+    <div class="col box"><h3>② 바다의 배</h3><p class="small">"태풍 때문에 바다에 <b>배</b>가 없다."</p></div>
+    <div class="col box"><h3>③ 고픈 배</h3><p class="small">"점심을 굶었더니 <b>배</b>가 고프다."</p></div>
+  </div>
+  <p class="sub small" style="margin-top:28px">관찰 포인트: 여러분은 <b>어느 단어를 보고</b> 뜻을 정했나?</p>
+</section>
+
+<section class="slide" data-notes="1일차 의미 지도와 연결. 임베딩 표에서 꺼낸 '배'의 좌표는 문장과 상관없이 늘 같다. 그래서 어정쩡한 가운데에 있다. 과일과 탈것 두 축만 남긴 가짜 예시이며, 이 좌표를 2교시 손계산에서 그대로 쓴다.">
+  <div class="kicker">문제</div>
+  <h2>좌표가 하나뿐이면 '배'는 어정쩡하다</h2>
+  <div class="row grow">
+    <div class="col">
+      <p>1일차: 토큰마다 <b>좌표 하나</b>를 꺼낸다.</p>
+      <p style="margin-top:14px">그런데 '배'는 과일이기도 하고 탈것이기도 하다.</p>
+      <div class="box accent" style="margin-top:24px"><p class="small">필요한 것: 문장을 읽고<br><b>'배'의 좌표를 옮겨 주는 장치</b></p></div>
+    </div>
+    <div class="col">
+      <svg viewBox="0 0 460 400" width="92%" style="display:block;margin:0 auto" role="img" aria-label="과일 축과 탈것 축 위에서 배가 가운데에 있는 그림">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa3b2"/></marker>
+        <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8772e"/></marker></defs>
+        <g stroke="#9aa3b2" stroke-width="2"><line x1="60" y1="350" x2="440" y2="350" marker-end="url(#ah)"/><line x1="60" y1="350" x2="60" y2="20" marker-end="url(#ah)"/></g>
+        <text x="380" y="380" font-size="18" fill="#5b6577">과일스러움</text><text x="72" y="32" font-size="18" fill="#5b6577">탈것스러움</text>
+        <circle cx="360" cy="350" r="8" fill="#1f9d6b"/><text x="322" y="332" font-size="20" font-weight="700" fill="#1b2333">달콤한</text>
+        <circle cx="60" cy="50" r="8" fill="#2f6fde"/><text x="76" y="70" font-size="20" font-weight="700" fill="#1b2333">바다의</text>
+        <g stroke="#e8772e" stroke-width="3" stroke-dasharray="7 6"><line x1="176" y1="258" x2="280" y2="318" marker-end="url(#ao)"/><line x1="152" y1="236" x2="92" y2="134" marker-end="url(#ao)"/></g>
+        <circle cx="160" cy="250" r="10" fill="#e8772e"/><text x="178" y="246" font-size="24" font-weight="800" fill="#1b2333">배 ?</text>
+      </svg>
+      <p class="tiny" style="text-align:center">수업용으로 만든 좌표</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="손을 들어 투표한다. ①은 컵, ②는 병. 마지막 한 단어만 바꿨는데 가리키는 대상이 바뀐다. 문법이 아니라 상황을 이해해야 풀 수 있다는 점을 짚는다. 이런 문제를 위노그라드 스키마라고 부른다.">
+  <div class="kicker">손들어 투표</div>
+  <h2>무엇이?</h2>
+  <div class="row grow" style="align-items:flex-start">
+    <div class="col box"><p style="font-size:32px">병의 물을 컵에 따랐더니<br><b>가득 찼다.</b></p><p style="margin-top:26px">가득 찬 것은? → <b class="reveal" onclick="this.classList.add('shown')">컵</b></p></div>
+    <div class="col box"><p style="font-size:32px">병의 물을 컵에 따랐더니<br><b>텅 비었다.</b></p><p style="margin-top:26px">텅 빈 것은? → <b class="reveal" onclick="this.classList.add('shown')">병</b></p></div>
+  </div>
+  <p style="margin-bottom:26px">마지막 말만 바꿨는데 <span class="hl">돌아보는 단어가 달라졌다</span></p>
+</section>
+
+<section class="slide" data-notes="약 10분: 토론 5분, 발표 5분. 조마다 두 문장 모두 점수를 매기고, 칠판에 조별 점수를 적는다. 정답은 없다. 합이 10이어야 한다는 규칙이 뒤의 softmax(합이 1) 복선이다. 보통 ①은 컵, ②는 병에 몰린다.">
+  <div class="kicker">조별 활동 · 10분</div>
+  <h2>관심 점수 10점을 나눠 주자</h2>
+  <p>마지막 말을 이해하려면 앞의 어느 단어를 얼마나 봐야 할까?</p>
+  <table style="margin-top:20px">
+    <tr><th>마지막 말</th><th class="num">병의</th><th class="num">물을</th><th class="num">컵에</th><th class="num">따랐더니</th><th class="num">합계</th></tr>
+    <tr><td><b>① 가득 찼다</b></td><td class="num">&nbsp;</td><td class="num">&nbsp;</td><td class="num">&nbsp;</td><td class="num">&nbsp;</td><td class="num"><b>10</b></td></tr>
+    <tr><td><b>② 텅 비었다</b></td><td class="num">&nbsp;</td><td class="num">&nbsp;</td><td class="num">&nbsp;</td><td class="num">&nbsp;</td><td class="num"><b>10</b></td></tr>
+  </table>
+  <div class="row" style="margin-top:28px">
+    <div class="col box"><p class="small"><b>규칙 1.</b> 중요한 단어일수록 많이</p></div>
+    <div class="col box"><p class="small"><b>규칙 2.</b> 합은 반드시 10점</p></div>
+    <div class="col box"><p class="small"><b>규칙 3.</b> 이유를 한 마디로</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="버튼을 번갈아 누르며 선 굵기가 바뀌는 것을 보여 준다. 칠판의 조별 점수와 비교한다. 이 비율은 수업용으로 지은 값이다. 실제 모델의 값은 3교시에 GPT-2로 본다.">
+  <div class="kicker">눌러 보기</div>
+  <h2>마지막 말이 앞을 돌아본다</h2>
+  <div style="display:flex;gap:12px;margin-bottom:10px"><button class="btn" id="aFull" onclick="drawArcs('full')">① 가득 찼다</button><button class="btn ghost" id="aEmpty" onclick="drawArcs('empty')">② 텅 비었다</button></div>
+  <svg id="arcs" viewBox="0 0 1120 360" width="100%" role="img" aria-label="마지막 단어에서 앞 단어로 향하는 관심 비율"></svg>
+  <p class="tiny">선이 굵을수록 많이 본다 · 수업용으로 만든 비율</p>
+</section>
+
+<section class="slide" data-notes="여기서 처음으로 attention이라는 말을 꺼낸다. 여러분이 방금 손으로 한 일이 attention이라고 말한다.">
+  <div class="kicker">이름 붙이기</div>
+  <h2>방금 여러분이 한 일이 attention이다</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="col box"><h3>① 돌아본다</h3><p class="small">지금 단어가 앞의 단어를 하나씩 살핀다</p></div>
+    <div class="col box"><h3>② 점수를 나눈다</h3><p class="small">관련이 깊을수록 높게.<br>합은 늘 100%</p></div>
+    <div class="col box accent"><h3>③ 가져와 섞는다</h3><p class="small">점수만큼 그 단어의 뜻을 가져와 내 뜻을 고친다</p></div>
+  </div>
+  <div class="box blue" style="margin-top:28px"><p>2017년 논문 제목: <b>"Attention Is All You Need"</b></p><p class="small sub" style="margin-top:6px">이 논문이 내놓은 구조가 Transformer, ChatGPT의 T다</p></div>
+</section>
+
+<section class="slide" data-notes="판서. 2교시에는 점수를 사람이 아니라 계산으로 구한다고 예고한다.">
+  <div class="center">
+    <div class="kicker">1교시 핵심</div>
+    <div class="big-q" style="font-size:56px">단어의 뜻은 고정이 아니다<br><span class="hl">주변을 돌아보고 고쳐 쓴다</span></div>
+    <p class="sub" style="margin-top:32px">그런데 점수는 누가 매기지? → 2교시</p>
+  </div>
+</section>
+
+<!-- ============ 2교시 ============ -->
+<section class="slide section" data-notes="2교시 시작. 지난번처럼 손계산이 있다. 휴대폰 계산기를 꺼내게 한다.">
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <div class="kicker">2교시 · 50분</div>
+    <h1>attention을<br>손으로 계산한다</h1>
+  </div>
+</section>
+
+<section class="slide" data-notes="약 6분. 도서관 비유. 검색어(Q)를 책등의 제목(K)과 맞춰 보고, 맞는 만큼 책의 내용(V)을 가져온다. 도서관과 다른 점: 한 권만 고르지 않고 모든 책을 비율대로 조금씩 섞는다. 실제 모델은 토큰 벡터 하나에서 학습된 행렬 세 개로 Q, K, V를 따로 만든다.">
+  <div class="kicker">세 가지 역할</div>
+  <h2>도서관에서 책 찾기와 같다</h2>
+  <div class="row">
+    <div class="col box accent"><h3>Query (Q)</h3><p class="small"><b>내가 찾는 것</b></p><p class="small sub" style="margin-top:10px">검색창에 친 말</p></div>
+    <div class="col box blue"><h3>Key (K)</h3><p class="small"><b>나를 알리는 이름표</b></p><p class="small sub" style="margin-top:10px">책등에 적힌 제목</p></div>
+    <div class="col box"><h3>Value (V)</h3><p class="small"><b>내가 줄 내용</b></p><p class="small sub" style="margin-top:10px">책 속의 글</p></div>
+  </div>
+  <p style="margin-top:30px">Q와 K가 잘 맞을수록 → 그 V를 <span class="hl">많이 가져온다</span></p>
+  <p class="small sub" style="margin-top:12px">토큰마다 Q, K, V를 하나씩 다 가지고 있다 · 셋을 만드는 숫자는 학습으로 정해진다 (4일차)</p>
+</section>
+
+<section class="slide" data-notes="약 6분. 학생 3명이 앞으로 나와 단어 카드를 든다. '배'가 질문을 읽고, 세 사람이 이름표를 보여 준다. 반 전체가 0–3점을 매긴다. 자기 자신도 점수를 받는다는 점을 꼭 짚는다. 이어서 '달콤한'을 '바다의'로 바꿔 한 번 더.">
+  <div class="kicker">사람 attention 놀이 · 3명</div>
+  <h2>"저 달콤한 배"를 몸으로 해 보자</h2>
+  <div class="row">
+    <div class="col box"><h3>학생 A · 저</h3><p class="small">이름표(K): "그냥 가리키는 말"</p></div>
+    <div class="col box"><h3>학생 B · 달콤한</h3><p class="small">이름표(K): "맛, 과일 쪽"</p></div>
+    <div class="col box accent"><h3>학생 C · 배</h3><p class="small">질문(Q): "나는 과일이야, 탈것이야?"</p></div>
+  </div>
+  <ol style="margin-top:24px">
+    <li class="small">C가 질문을 큰 소리로 읽는다</li>
+    <li class="small">A, B, C가 차례로 이름표를 보여 준다 (<b>자기 자신도</b> 포함)</li>
+    <li class="small">반 전체가 얼마나 도움이 되는지 0~3점을 외친다</li>
+    <li class="small">B를 <b>"바다의"</b>로 바꿔서 한 번 더!</li>
+  </ol>
+</section>
+
+<section class="slide" data-notes="오늘의 유일한 수식. 조각마다 우리가 이미 한 일이다: QKᵀ는 1일차의 내적, softmax는 합이 1이 되는 점수 나누기, V를 곱하면 가져와 섞기. √d로 나누는 이유는 차원이 커지면 내적 값이 너무 커져 한 단어에만 몰리기 때문. 손계산에서는 생략한다고 말한다.">
+  <div class="kicker">오늘의 수식 단 하나</div>
+  <h2>겁낼 것 없다. 이미 다 해 본 일이다</h2>
+  <div class="formula" style="padding:14px 28px 24px">Attention(<i>Q</i>, <i>K</i>, <i>V</i>) = softmax<span style="font-size:62px;vertical-align:middle">(</span><span class="frac"><span><i>Q K</i><sup style="font-size:24px">T</sup></span><span>√<span style="border-top:2px solid var(--ink)"><i>d</i></span></span></span><span style="font-size:62px;vertical-align:middle">)</span> <i>V</i></div>
+  <div class="row">
+    <div class="col box"><h3>① Q·K 내적</h3><p class="small">얼마나 잘 맞나?<br><span class="sub">1일차에 한 계산</span></p></div>
+    <div class="col box"><h3>② softmax</h3><p class="small">점수를 합이 1인 비율로<br><span class="sub">10점 나누기</span></p></div>
+    <div class="col box"><h3>③ V를 섞기</h3><p class="small">비율만큼 곱해서 더한다<br><span class="sub">가져와 섞기</span></p></div>
+  </div>
+  <p class="tiny" style="margin-top:20px">√d는 점수가 너무 커지지 않게 눌러 주는 값 (d는 K 벡터의 숫자 개수) · 오늘 손계산에서는 생략한다</p>
+</section>
+
+<section class="slide" data-notes="약 14분. 1·2조는 A문장, 3·4조는 B문장. 두 문장은 축만 뒤바뀐 대칭이라 난이도가 같다. 점수 → e의 거듭제곱 표에서 찾기 → 합으로 나누기 → 벡터에 곱해 더하기. 막히면 A문장 첫 점수를 칠판에서 함께 구한다: 배·저 = 1×0 + 1×0 = 0.">
+  <div class="kicker">손계산 · 조별 14분</div>
+  <h2>문장을 읽은 뒤 '배'의 새 좌표는?</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tight">
+        <tr><th>단어</th><th>[과일, 탈것]</th></tr>
+        <tr><td><b>저</b></td><td class="mono">(0, 0)</td></tr>
+        <tr><td><b>달콤한</b></td><td class="mono">(3, 0)</td></tr>
+        <tr><td><b>바다의</b></td><td class="mono">(0, 3)</td></tr>
+        <tr><td><b>배</b></td><td class="mono">(1, 1)</td></tr>
+      </table>
+      <div class="box" style="margin-top:18px;padding:14px 20px"><p class="small"><b>1·2조 A</b> "저 달콤한 배"<br><b>3·4조 B</b> "저 바다의 배"</p></div>
+    </div>
+    <div class="col">
+      <ol>
+        <li class="small"><b>점수</b>: '배'와 각 단어의 내적</li>
+        <li class="small"><b>e의 거듭제곱</b>: 아래 표에서 찾기</li>
+        <li class="small"><b>비율</b>: 각 값 ÷ 세 값의 합</li>
+        <li class="small"><b>섞기</b>: 비율 × 좌표를 모두 더하기</li>
+      </ol>
+      <table class="tight" style="margin-top:14px">
+        <tr><th>점수</th><td class="num">0</td><td class="num">1</td><td class="num">2</td><td class="num">3</td></tr>
+        <tr><th>e<sup>점수</sup></th><td class="num">1.0</td><td class="num">2.7</td><td class="num">7.4</td><td class="num">20.1</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="tiny" style="margin-top:20px">손계산을 쉽게 하려고 Q = K = V = 단어 좌표로 두었다 · 실제 모델은 셋을 따로 만든다</p>
+</section>
+
+<section class="slide" data-notes="표를 클릭하면 답이 보인다. B문장은 과일과 탈것 자리만 바뀐다: (0.26, 2.38). 비율이 0.7 / 0.26 / 0.04 정도면 맞은 것이다.">
+  <div class="kicker">정답 맞춰 보기 · A "저 달콤한 배"</div>
+  <h2>'배'가 '달콤한' 쪽으로 끌려간다</h2>
+  <table class="reveal" onclick="this.classList.add('shown')">
+    <tr><th>단어</th><th>① 배와의 내적</th><th class="num">② e<sup>점수</sup></th><th class="num">③ 비율</th><th>④ 비율 × 좌표</th></tr>
+    <tr><td>저 (0, 0)</td><td>0 + 0 = 0</td><td class="num">1.0</td><td class="num">0.04</td><td>(0, 0)</td></tr>
+    <tr><td>달콤한 (3, 0)</td><td>3 + 0 = 3</td><td class="num">20.1</td><td class="num"><b>0.71</b></td><td>(2.12, 0)</td></tr>
+    <tr><td>배 (1, 1)</td><td>1 + 1 = 2</td><td class="num">7.4</td><td class="num">0.26</td><td>(0.26, 0.26)</td></tr>
+    <tr style="background:var(--accent-soft)"><td><b>합계</b></td><td></td><td class="num">28.5</td><td class="num">1</td><td><b>새 '배' = (2.38, 0.26)</b></td></tr>
+  </table>
+  <p class="hint" style="margin-top:14px">표를 클릭하면 정답이 보입니다 · 반올림 때문에 끝자리는 조금 다를 수 있다</p>
+  <p class="small" style="margin-top:14px">B "저 바다의 배"는 자리만 바뀐다 → <b class="reveal" onclick="this.classList.add('shown')">(0.26, 2.38)</b></p>
+</section>
+
+<section class="slide" data-notes="1일차 코사인 유사도 회수. 내적 2 × 2.38 × 0.26 ≈ 1.24, 길이 제곱 ≈ 5.73, 나누면 약 0.22. 같은 글자였던 두 '배'가 거의 다른 단어가 됐다.">
+  <div class="kicker">1일차 코사인 유사도로 확인</div>
+  <h2>같은 '배'가 다른 단어가 됐다</h2>
+  <div class="row grow" style="align-items:flex-start">
+    <div class="col box"><h3>attention 전</h3><p class="small">달콤한 <b>배</b> = (1, 1)<br>바다의 <b>배</b> = (1, 1)</p><p style="margin-top:18px">유사도 <b style="font-size:44px">1.00</b></p><p class="small sub">완전히 같은 단어</p></div>
+    <div class="col box accent"><h3>attention 후</h3><p class="small">달콤한 <b>배</b> = (2.38, 0.26)<br>바다의 <b>배</b> = (0.26, 2.38)</p><p style="margin-top:18px">유사도 <b style="font-size:44px">0.22</b></p><p class="small sub">거의 다른 단어</p></div>
+  </div>
+  <p style="margin-bottom:26px">글자는 그대로인데 <span class="hl">문맥이 뜻을 갈라놓았다</span></p>
+</section>
+
+<section class="slide" data-notes="단어 버튼을 눌러 '배'의 새 좌표가 움직이는 것을 보여 준다. '저'를 고르면 아무 도움이 안 되니 거의 그 자리다. 슬라이더로 단어의 세기를 키우면 비율이 한쪽으로 몰린다. 학생에게 어디로 갈지 먼저 예측하게 한다.">
+  <div class="kicker">직접 돌려 보기</div>
+  <h2>앞 단어를 바꾸면 '배'가 움직인다</h2>
+  <div class="row grow">
+    <div class="col">
+      <p style="font-size:30px">저 <b id="cWord" style="color:var(--accent)">달콤한</b> 배</p>
+      <div style="display:flex;gap:10px;margin:14px 0 18px" id="cBtns"></div>
+      <p class="small">그 단어의 세기 = <b id="cVal">3.0</b></p>
+      <input type="range" id="cSlider" min="0" max="4" step="0.5" value="3" aria-label="단어의 세기">
+      <div class="bars" id="cBars" style="margin-top:20px"></div>
+      <p class="small" style="margin-top:16px">새 '배' = <b id="cOut" class="mono"></b></p>
+    </div>
+    <div class="col" style="flex:.85"><svg id="cMap" viewBox="0 0 460 420" width="100%" role="img" aria-label="배의 새 좌표"></svg></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="같은 문장을 여러 관점으로 동시에 본다. 관점은 사람이 정해 주지 않고 학습 중에 저절로 생기며, 실제 head의 역할은 이렇게 깔끔하게 나뉘지 않는다고 덧붙인다. GPT-2 small은 12개.">
+  <div class="kicker">multi-head attention</div>
+  <h2>돌아보는 눈이 하나가 아니다</h2>
+  <p>"어제 <b>민수가</b> 시장에서 산 달콤한 <b>배를</b> <span class="hl">먹었다</span>"</p>
+  <div class="row" style="margin-top:26px">
+    <div class="col box"><span class="tag">head 1</span><h3 style="margin-top:12px">누가?</h3><p class="small">민수가</p></div>
+    <div class="col box"><span class="tag">head 2</span><h3 style="margin-top:12px">무엇을?</h3><p class="small">배를</p></div>
+    <div class="col box"><span class="tag">head 3</span><h3 style="margin-top:12px">언제?</h3><p class="small">어제</p></div>
+  </div>
+  <p class="small" style="margin-top:26px">각자 따로 계산한 뒤 결과를 이어 붙인다</p>
+  <p class="tiny" style="margin-top:10px">이해를 돕는 예시 · 실제 head의 역할은 학습으로 정해지고, 이렇게 깔끔하게 나뉘지 않는다</p>
+</section>
+
+<section class="slide" data-notes="방금 손계산에서 단어 순서를 바꿔도 결과가 같다는 것을 학생이 직접 확인하게 한다. 그래서 위치 정보를 따로 넣는다. 원래 논문은 위치 벡터를 더했고, 요즘 모델은 Q와 K를 위치만큼 돌리는 방식(RoPE)을 많이 쓴다. 이름만 언급한다.">
+  <div class="kicker">빠진 것 하나</div>
+  <h2>attention은 순서를 모른다</h2>
+  <div class="row">
+    <div class="col box"><p style="font-size:30px"><b>제주</b>에서 <b>서울</b>로</p></div>
+    <div class="col box"><p style="font-size:30px"><b>서울</b>에서 <b>제주</b>로</p></div>
+  </div>
+  <p style="margin-top:26px">단어 묶음은 똑같다. 내적하고 더하기만 하면 <b>순서가 사라진다</b>.</p>
+  <div class="box accent" style="margin-top:26px"><h3>그래서: 위치 정보</h3><p class="small">토큰마다 "나는 몇 번째"라는 신호를 함께 넣어 준다 (positional encoding)</p></div>
+</section>
+
+<section class="slide" data-notes="판서.">
+  <div class="center">
+    <div class="kicker">2교시 핵심</div>
+    <p style="font-size:40px;font-weight:700;line-height:1.6">Q와 K를 <span class="hl">내적해서 점수</span><br>softmax로 <span class="hl">합이 1인 비율</span><br>비율만큼 V를 <span class="hl">가져와 섞는다</span></p>
+    <p class="sub" style="margin-top:28px">이것이 attention의 전부다</p>
+  </div>
+</section>
+
+<!-- ============ 3교시 ============ -->
+<section class="slide section" data-notes="3교시 시작. 부품은 다 봤으니 조립한다.">
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <div class="kicker">3교시 · 45분</div>
+    <h1>쌓으면<br>Transformer가 된다</h1>
+  </div>
+</section>
+
+<section class="slide" data-notes="약 6분. 칠판에도 그린다. attention은 토큰끼리 정보를 나누는 회의, FFN은 각자 자리로 돌아가 혼자 정리하는 시간이라고 비유한다. 이 묶음을 여러 번 되풀이한다. 원래 값을 더해 주는 잔차 연결과 정규화는 그림에서 뺐다. 질문이 나오면 이름만 말한다.">
+  <div class="kicker">조립도</div>
+  <h2>"제주도는"이 확률표가 되기까지</h2>
+  <div class="flow">
+    <div class="step"><b>① 토큰화</b><span>숫자 ID로<br>(1일차)</span></div><div class="arrow">→</div>
+    <div class="step"><b>② 임베딩</b><span>좌표로 바꾸고 위치를 넣는다</span></div><div class="arrow">→</div>
+    <div class="step on"><b>③ attention</b><span>토큰끼리<br><b style="display:inline;font-size:17px">회의</b>한다</span></div><div class="arrow">→</div>
+    <div class="step on"><b>④ FFN</b><span>각자 혼자<br><b style="display:inline;font-size:17px">정리</b>한다</span></div><div class="arrow">→</div>
+    <div class="step"><b>⑤ 점수</b><span>모든 토큰 후보에 점수를 매긴다</span></div><div class="arrow">→</div>
+    <div class="step"><b>⑥ softmax</b><span>확률표<br>완성</span></div>
+  </div>
+  <div class="box accent" style="margin-top:28px"><p><b>③ + ④ = Transformer 블록 하나.</b> 이것을 여러 겹 쌓는다</p><p class="small sub" style="margin-top:6px">층을 지날 때마다 단어의 뜻이 문맥에 맞게 조금씩 고쳐진다</p></div>
+  <p class="tiny" style="margin-top:18px">FFN(feed-forward network): 토큰마다 따로 거치는 작은 신경망 · 신경망이 무엇인지는 3~4일차에</p>
+</section>
+
+<section class="slide" data-notes="GPT는 왼쪽에서 오른쪽으로 쓴다. 아직 안 쓴 단어는 볼 수 없으니 가린다(causal mask). 학습 때도 정답을 미리 보면 커닝이기 때문에 가린다. 오늘 예문들이 모두 '마지막 말이 앞을 돌아보는' 모양이었던 이유이기도 하다.">
+  <div class="kicker">GPT의 규칙</div>
+  <h2>앞만 볼 수 있다. 뒤는 커닝이다</h2>
+  <div class="row grow">
+    <div class="col">
+      <table class="tight" style="text-align:center">
+        <tr><th>보는 쪽 ↓</th><th>제주도</th><th>는</th><th>참</th><th>아름답다</th></tr>
+        <tr><td><b>제주도</b></td><td class="see">●</td><td class="no">✕</td><td class="no">✕</td><td class="no">✕</td></tr>
+        <tr><td><b>는</b></td><td class="see">●</td><td class="see">●</td><td class="no">✕</td><td class="no">✕</td></tr>
+        <tr><td><b>참</b></td><td class="see">●</td><td class="see">●</td><td class="see">●</td><td class="no">✕</td></tr>
+        <tr><td><b>아름답다</b></td><td class="see">●</td><td class="see">●</td><td class="see">●</td><td class="see">●</td></tr>
+      </table>
+      <p class="tiny" style="margin-top:14px">● 볼 수 있다 · ✕ 가려져 있다 (causal mask)</p>
+    </div>
+    <div class="col">
+      <div class="box"><p class="small">다음 토큰을 맞히는 기계이므로<br><b>아직 안 나온 말은 보면 안 된다</b></p></div>
+      <div class="box accent" style="margin-top:20px"><p class="small">그래서 <b>맨 마지막 토큰</b>이<br>앞의 문맥을 모두 모아 다음 토큰을 정한다</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="1일차 주사위 표의 출처를 밝히는 장면. 점수(logit)는 1일차 temperature 슬라이드에 쓴 바로 그 값이다. 1일차 막대그래프의 8%, 6%는 주사위 36칸에 맞춰 반올림한 값이라 여기의 9%, 5%와 조금 다르다. temperature는 이 점수를 T로 나누는 일이었다고 연결한다.">
+  <div class="kicker">드디어 만났다</div>
+  <h2>1일차 주사위 표가 여기서 나온다</h2>
+  <table class="tight">
+    <tr><th>"제주도는" 다음 후보</th><th class="num">Transformer가 매긴 점수</th><th class="num">e<sup>점수</sup></th><th class="num">확률 (÷ 14.8)</th></tr>
+    <tr><td>아름답다</td><td class="num">2.0</td><td class="num">7.39</td><td class="num"><b>50%</b></td></tr>
+    <tr><td>섬이다</td><td class="num">1.2</td><td class="num">3.32</td><td class="num"><b>22%</b></td></tr>
+    <tr><td>따뜻하다</td><td class="num">0.7</td><td class="num">2.01</td><td class="num"><b>14%</b></td></tr>
+    <tr><td>감귤</td><td class="num">0.3</td><td class="num">1.35</td><td class="num"><b>9%</b></td></tr>
+    <tr><td>바람이</td><td class="num">−0.3</td><td class="num">0.74</td><td class="num"><b>5%</b></td></tr>
+  </table>
+  <div class="row" style="margin-top:24px">
+    <div class="col box"><p class="small">2교시와 <b>똑같은 softmax</b>다</p></div>
+    <div class="col box accent"><p class="small">temperature = 이 점수를 <b>T로 나누는 일</b></p></div>
+  </div>
+  <p class="tiny" style="margin-top:16px">수업용으로 만든 점수 · 실제로는 5만 개가 넘는 후보 전부에 점수를 매긴다 (GPT-2 기준 50,257개)</p>
+</section>
+
+<section class="slide" data-notes="약 7분. 처음 열 때 모델을 내려받으므로 수업 전에 강의실 컴퓨터에서 한 번 열어 둔다. GPT-2라 영어로 넣는다. 순서: 문장 입력 → attention 표에서 진한 칸 찾기 → 오른쪽 확률 목록 → temperature 움직이기. GPT-2는 작고 오래된 모델이라 엉뚱한 답이 나올 수 있다. 그것도 소재로 쓴다. 인터넷이 안 되면 준비한 캡처 화면을 쓴다.">
+  <div class="kicker">시연 2 · Transformer Explainer</div>
+  <h2>진짜 GPT-2의 속을 들여다보자</h2>
+  <div class="box blue"><p class="small mono">poloclub.github.io/transformer-explainer</p></div>
+  <div class="prompt" style="margin-top:18px;font-size:26px">Jeju Island is famous for its</div>
+  <div class="row" style="margin-top:22px">
+    <div class="col box"><span class="tag">1단계</span><p class="small" style="margin-top:10px">attention 표에서 <b>진한 칸</b>을 찾는다</p></div>
+    <div class="col box"><span class="tag">2단계</span><p class="small" style="margin-top:10px">오른쪽 <b>확률 목록</b>의 1등을 읽는다</p></div>
+    <div class="col box"><span class="tag">3단계</span><p class="small" style="margin-top:10px"><b>temperature</b>를 끝까지 움직인다</p></div>
+  </div>
+  <p class="sub small" style="margin-top:20px">관찰 포인트: 표의 오른쪽 위 절반은 왜 비어 있을까?</p>
+</section>
+
+<section class="slide" data-notes="GPT-3 수치는 2020년 OpenAI 논문(Brown et al.)의 175B 모델 기준. 메모리는 파라미터 수 × 2바이트(16비트)로 계산한 가중치만의 크기다. 최신 ChatGPT 모델의 크기는 공개되지 않아 표에 넣지 않았다고 말한다.">
+  <div class="kicker">얼마나 쌓았나</div>
+  <h2>구조는 같다. 크기가 다르다</h2>
+  <table>
+    <tr><th></th><th class="num">GPT-2 small (2019)</th><th class="num">GPT-3 (2020)</th></tr>
+    <tr><td>블록 수</td><td class="num">12</td><td class="num">96</td></tr>
+    <tr><td>head 수 (블록마다)</td><td class="num">12</td><td class="num">96</td></tr>
+    <tr><td>좌표 하나의 숫자 개수</td><td class="num">768</td><td class="num">12,288</td></tr>
+    <tr><td>파라미터 (학습된 숫자)</td><td class="num">약 1억 2,400만</td><td class="num">1,750억</td></tr>
+    <tr><td>가중치 용량 (숫자당 2바이트)</td><td class="num">약 0.25 GB</td><td class="num">약 350 GB</td></tr>
+  </table>
+  <p class="small" style="margin-top:22px">우리 손계산: 좌표 <b>2개</b>, 블록 <b>1개</b>. 원리는 같다</p>
+</section>
+
+<section class="slide" data-notes="모든 토큰이 모든 토큰을 보니 토큰이 2배면 쌍은 4배. GPT처럼 앞만 보면 대략 절반이지만 제곱으로 느는 것은 같다. 1일차에서 '토큰이 많으면 요금이 오른다'고 한 이유 가운데 하나다. 실제 서비스는 이미 한 계산을 저장해 다시 쓰는 방법 등으로 줄인다. 다음 토론 1조 문제의 힌트.">
+  <div class="kicker">공짜는 아니다</div>
+  <h2>토큰이 2배면 비교는 4배</h2>
+  <table>
+    <tr><th>토큰 수</th><th>예를 들면</th><th class="num">서로 비교하는 쌍</th></tr>
+    <tr><td>3</td><td>저 달콤한 배</td><td class="num">9</td></tr>
+    <tr><td>1,000</td><td>짧은 글 한 편</td><td class="num">100만</td></tr>
+    <tr><td>2,000</td><td>글 두 편</td><td class="num"><b>400만</b></td></tr>
+    <tr><td>100,000</td><td>책 한 권 분량</td><td class="num"><b>100억</b></td></tr>
+  </table>
+  <p style="margin-top:26px">그래서 긴 글은 <b>느리고 비싸다</b> → 한 번에 넣을 양에 한계가 있다</p>
+</section>
+
+<section class="slide" data-notes="1일차 음성비서 대신 센서 사례. 토큰이 꼭 단어일 필요는 없다. 센서 기록 한 줄도 벡터로 바꾸면 토큰이 된다. 비율은 수업용으로 지은 값이다. 5일차에 사진 조각도 토큰이 된다는 복선.">
+  <div class="kicker">IoT 연결</div>
+  <h2>감귤 하우스: 센서 기록도 돌아볼 수 있다</h2>
+  <p class="small">지금(새벽 5시) <b>냉해 경보</b>를 울릴까? 앞의 기록을 돌아본다</p>
+  <div class="flow" style="margin-top:20px">
+    <div class="step"><b>어제 낮 12시</b><span>14℃<br>맑음</span></div><div class="arrow"></div>
+    <div class="step"><b>저녁 6시</b><span>8℃<br>창 닫음</span></div><div class="arrow"></div>
+    <div class="step on"><b>새벽 2시</b><span>창 열림<br>감지</span></div><div class="arrow"></div>
+    <div class="step on"><b>새벽 4시</b><span>1℃<br>급격히 내려감</span></div><div class="arrow">→</div>
+    <div class="step" style="border-color:var(--blue);background:var(--blue-soft)"><b>지금 5시</b><span>−1℃<br>경보?</span></div>
+  </div>
+  <div class="flow" style="margin-top:10px;text-align:center;font-size:24px;font-weight:700">
+    <span style="flex:1" class="sub">5%</span><span style="width:22px"></span><span style="flex:1" class="sub">10%</span><span style="width:22px"></span><span style="flex:1;color:var(--accent)">30%</span><span style="width:22px"></span><span style="flex:1;color:var(--accent)">40%</span><span style="width:22px"></span><span style="flex:1" class="sub">15%</span>
+  </div>
+  <div class="box blue" style="margin-top:24px"><p>토큰은 단어가 아니어도 된다. <b>벡터로 바꿀 수 있으면 무엇이든</b> 돌아볼 수 있다</p></div>
+  <p class="tiny" style="margin-top:14px">수업용으로 만든 기록과 비율</p>
+</section>
+
+<section class="slide" data-notes="토론 8분, 발표 6분. 답 힌트: ① 하루 86,400개 → 쌍 약 75억. 1분 평균이면 1,440개 → 약 207만으로 3,600분의 1. 다만 순간적인 변화는 놓칠 수 있다. ② 16비트 14GB라 안 들어가고, 4비트면 3.5GB라 들어간다(다른 메모리도 필요하고 답이 조금 나빠질 수 있다). 인터넷이 끊기면? 온디바이스의 장점. ③ 참고는 되지만 이유의 증명은 아니다. 층과 head가 많고, 비율이 높다고 원인은 아니다. ④ 창 열림 기록이 없으면 못 본다. 센서 고장은 규칙으로 따로 감지하고, 영하면 무조건 경보 같은 결정적 규칙을 함께 둔다.">
+  <div class="kicker">조별 토론 · 8분 + 발표 6분</div>
+  <h2>우리 조의 질문</h2>
+  <div class="row" style="flex-wrap:wrap;gap:20px">
+    <div class="box" style="flex:1 1 45%"><span class="tag">1조</span><p class="small" style="margin-top:8px">온도를 <b>1초마다</b> 하루 모으면 토큰이 몇 개, 쌍은 몇 개? 어떻게 줄일까?</p></div>
+    <div class="box" style="flex:1 1 45%"><span class="tag">2조</span><p class="small" style="margin-top:8px">하우스 기기 메모리는 <b>8GB</b>. 파라미터 70억 개 모델이 들어갈까? (숫자당 2바이트, 0.5바이트)</p></div>
+    <div class="box" style="flex:1 1 45%"><span class="tag">3조</span><p class="small" style="margin-top:8px">농장 주인이 "왜 울렸나?" 묻는다. <b>attention 비율</b>을 이유로 보여 줘도 될까?</p></div>
+    <div class="box" style="flex:1 1 45%"><span class="tag">4조</span><p class="small" style="margin-top:8px"><b>창문 센서가 고장</b> 나서 2시 기록이 없다면? 모델만 믿어도 될까?</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="강사 정리 포인트. 1일차 결론(결정적인 장치가 필요하다)과 이어진다.">
+  <div class="kicker">정리</div>
+  <h2>attention은 중요한 것을 골라 보지만,<br>없는 것은 볼 수 없다</h2>
+  <div class="row" style="margin-top:12px">
+    <div class="col box"><h3>무엇을 넣을까</h3><p class="small">기록을 요약해서 토큰 수를 줄인다</p></div>
+    <div class="col box"><h3>어디서 돌릴까</h3><p class="small">기기의 메모리와 통신이 모델 크기를 정한다</p></div>
+    <div class="col box accent"><h3>무엇으로 지킬까</h3><p class="small">"영하면 무조건 경보" 같은 규칙을 함께 둔다</p></div>
+  </div>
+  <p class="small sub" style="margin-top:28px">1일차 결론과 같다: 확률로 답하는 모델 옆에는 결정적인 장치가 필요하다</p>
+</section>
+
+<section class="slide" data-notes="폼(QR) 또는 A6 종이에 제출. 학생이 먼저 쓰게 한 뒤 2–3개 읽어 주고 다음 슬라이드에서 강사 문장을 공개한다.">
+  <div class="center">
+    <div class="kicker">한 문장 정리 · 4분</div>
+    <div class="big-q" style="font-size:52px">"그 확률은 누가 계산하나?"</div>
+    <p style="margin-top:28px">오늘 배운 말로, <b>한 문장</b>으로 답해 제출하세요</p>
+    <div class="box" style="margin-top:30px;width:260px;height:180px;display:flex;align-items:center;justify-content:center"><p class="tiny">제출 폼 QR 자리</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="강사 문장 공개. 1일차 문장(다음에 올 토큰을 확률로 골라 이어 붙이는 기계)과 나란히 칠판에 적는다.">
+  <div class="center">
+    <div class="kicker">오늘의 한 문장</div>
+    <div class="big-q" style="font-size:54px">Transformer는 <span class="hl">앞의 말을 돌아보며</span><br>뜻을 고쳐 쓰고, 그 결과로<br><span class="hl">다음 토큰의 확률</span>을 계산한다</div>
+  </div>
+</section>
+
+<section class="slide title" data-notes="다리 놓기: 오늘 배운 계산은 내적과 비율, 더하기뿐이다. 이렇게 간단한데 왜 2017년에야 나왔을까? 그전에는 글을 어떻게 읽었을까? 이어서 오늘 밤 동영상 강의 범위와 시험 연결을 30초 안내.">
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <div class="kicker">내일의 질문 · 3일차 1/12 (화)</div>
+    <h1>이렇게 간단한데,<br>그전에는 왜 이렇게 하지 않았나?</h1>
+    <p style="margin-top:30px;font-size:26px">오늘 밤: 동영상 강의 시청 잊지 마세요</p>
+  </div>
+</section>
+
+</div></div>
+
+<div id="nav"><button id="prev" aria-label="이전">◀</button><span id="count">1 / 1</span><button id="next" aria-label="다음">▶</button><button id="notesBtn" aria-label="강사 노트" title="강사 노트 (N)">N</button><button id="fsBtn" aria-label="전체 화면" title="전체 화면 (F)">⛶</button></div>
+<div id="help">←/→ 이동 · F 전체화면 · N 강사노트</div>
+<div id="notes"><h4>강사 노트</h4><div id="notesText"></div></div>
+
+<script>
+(function(){
+  const deck=document.getElementById('deck');
+  const slides=[...document.querySelectorAll('.slide')];
+  const total=slides.length;
+  let cur=0;
+  // footers
+  slides.forEach((s,i)=>{
+    const f=document.createElement('div');f.className='footer';
+    f.innerHTML='<span>ChatGPT 분해하기 · 2일차</span><span class="fnum">'+(i+1)+' / '+total+'</span>';
+    s.appendChild(f);
+  });
+  function fit(){
+    const s=Math.min(window.innerWidth/1280,window.innerHeight/720)*0.96;
+    deck.style.transform='scale('+s+')';
+  }
+  function show(i){
+    cur=Math.max(0,Math.min(total-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    document.getElementById('count').textContent=(cur+1)+' / '+total;
+    document.getElementById('progress').style.width=((cur+1)/total*100)+'%';
+    document.getElementById('notesText').textContent=slides[cur].dataset.notes||'(노트 없음)';
+    if(location.hash!=='#'+(cur+1)) history.replaceState(null,'','#'+(cur+1));
+  }
+  const next=()=>show(cur+1), prev=()=>show(cur-1);
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+  const toggleNotes=()=>document.getElementById('notes').classList.toggle('on');
+  const toggleFs=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
+  document.getElementById('notesBtn').onclick=toggleNotes;
+  document.getElementById('fsBtn').onclick=toggleFs;
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT') return;
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(total-1);
+    else if(e.key==='f'||e.key==='F')toggleFs();
+    else if(e.key==='n'||e.key==='N')toggleNotes();
+  });
+  let tx=null;
+  document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null;});
+  window.addEventListener('resize',fit);
+  window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n&&n-1!==cur)show(n-1);});
+  setTimeout(()=>document.getElementById('help').classList.add('gone'),6000);
+  fit();
+  const h=parseInt(location.hash.slice(1));
+  show(h?h-1:0);
+})();
+
+/* ---- attention arcs ---- */
+const ARC={full:{last:'가득 찼다',w:[8,14,58,12,8]},empty:{last:'텅 비었다',w:[58,14,8,12,8]}};
+function drawArcs(k){
+  const words=['병의','물을','컵에','따랐더니',ARC[k].last],xs=[90,290,490,710,980],w=ARC[k].w,max=Math.max(...w);
+  let h='';
+  xs.forEach((x,i)=>{
+    const on=w[i]===max,c=on?'#e8772e':'#9db4d8';
+    if(i<4){const mx=(x+980)/2,top=250-(980-x)*0.5;
+      h+='<path d="M980 250 Q'+mx+' '+top+' '+x+' 250" fill="none" stroke="'+c+'" stroke-width="'+(w[i]/3.2).toFixed(1)+'" stroke-linecap="round" opacity="'+(on?1:.75)+'"/>';}
+    h+='<rect x="'+(x-80)+'" y="258" width="160" height="50" rx="10" fill="'+(i===4?'#1b2333':on?'#fdf0e6':'#f6f7f9')+'" stroke="'+(i===4?'#1b2333':on?'#e8772e':'#e3e7ee')+'" stroke-width="2"/>'+
+      '<text x="'+x+'" y="292" text-anchor="middle" font-size="26" font-weight="700" fill="'+(i===4?'#fff':'#1b2333')+'">'+words[i]+'</text>'+
+      '<text x="'+x+'" y="342" text-anchor="middle" font-size="24" font-weight="700" fill="'+(on?'#e8772e':'#5b6577')+'">'+w[i]+'%'+(i===4?' (자기 자신)':'')+'</text>';
+  });
+  document.getElementById('arcs').innerHTML=h;
+  document.getElementById('aFull').classList.toggle('ghost',k!=='full');
+  document.getElementById('aEmpty').classList.toggle('ghost',k!=='empty');
+}
+drawArcs('full');
+
+/* ---- attention calculator (Q = K = V = 좌표) ---- */
+const CW={'달콤한':[1,0],'바다의':[0,1],'커다란':[.5,.5]};
+let cw='달콤한';
+document.getElementById('cBtns').innerHTML=Object.keys(CW).map(k=>'<button class="btn ghost" data-w="'+k+'">'+k+'</button>').join('');
+document.querySelectorAll('#cBtns button').forEach(b=>b.onclick=()=>{cw=b.dataset.w;drawCalc();});
+function drawCalc(){
+  const s=parseFloat(document.getElementById('cSlider').value);
+  const v=[[0,0],CW[cw].map(x=>x*s),[1,1]],names=['저',cw,'배'],q=v[2];
+  const e=v.map(k=>Math.exp(q[0]*k[0]+q[1]*k[1])),t=e.reduce((a,b)=>a+b,0),p=e.map(x=>x/t);
+  const out=[0,1].map(j=>p.reduce((a,x,i)=>a+x*v[i][j],0));
+  document.getElementById('cWord').textContent=cw;
+  document.getElementById('cVal').textContent=s.toFixed(1);
+  document.getElementById('cOut').textContent='('+out[0].toFixed(2)+', '+out[1].toFixed(2)+')';
+  document.querySelectorAll('#cBtns button').forEach(b=>b.classList.toggle('ghost',b.dataset.w!==cw));
+  document.getElementById('cBars').innerHTML=names.map((n,i)=>'<div class="bar"><span class="lab" style="width:90px">'+n+'</span><span class="trk"><span class="fil" style="width:'+(p[i]*100).toFixed(1)+'%"></span></span><span class="val">'+Math.round(p[i]*100)+'%</span></div>').join('');
+  const X=a=>60+a*85,Y=a=>370-a*85;
+  const dot=(pt,c,r)=>'<circle cx="'+X(pt[0])+'" cy="'+Y(pt[1])+'" r="'+r+'" fill="'+c+'"/>';
+  const lab=(pt,txt,dx,dy,c)=>'<text x="'+(X(pt[0])+dx)+'" y="'+(Y(pt[1])+dy)+'" font-size="20" font-weight="700" fill="'+c+'">'+txt+'</text>';
+  let g='<g stroke="#9aa3b2" stroke-width="2"><line x1="60" y1="370" x2="450" y2="370"/><line x1="60" y1="370" x2="60" y2="10"/></g>'+
+    '<text x="360" y="416" font-size="18" fill="#5b6577">과일스러움</text><text x="72" y="22" font-size="18" fill="#5b6577">탈것스러움</text>';
+  g+=dot(v[1],'#2f6fde',8)+lab(v[1],cw,v[1][1]>0?14:-28,v[1][1]>0?6:27,'#2f6fde');
+  g+='<line x1="'+X(1)+'" y1="'+Y(1)+'" x2="'+X(out[0])+'" y2="'+Y(out[1])+'" stroke="#e8772e" stroke-width="3" stroke-dasharray="6 5"/>';
+  g+=dot([1,1],'#c3cad6',9)+lab([1,1],'원래 배',-78,30,'#8a93a3');
+  g+=dot(out,'#e8772e',11)+lab(out,'새 배',16,cw==='커다란'?26:-10,'#e8772e');
+  document.getElementById('cMap').innerHTML=g;
+}
+document.getElementById('cSlider').addEventListener('input',drawCalc);
+drawCalc();
+</script>
+</body>
+</html>
