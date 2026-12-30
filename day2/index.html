@@ -159,13 +159,13 @@
   </div>
 </section>
 
-<section class="slide" data-notes="오늘도 코딩 없이 시연, 손계산, 토론만 한다.">
+<section class="slide" data-notes="오늘도 코딩 없이 시연, 손계산, 질문만 한다. 조별 활동 없이 학생 몇 명에게 돌아가며 묻는다.">
   <div class="kicker">오늘의 흐름</div>
   <h2>세 시간, 세 단계</h2>
   <div class="row grow">
     <div class="col box"><span class="tag">1교시 · 45분</span><h3 style="margin-top:14px">돌아보기</h3><p class="small">'배'는 무슨 뜻?<br>관심 점수 10점 나누기</p><p class="small" style="margin-top:16px"><b>뜻은 주변 단어가 정한다</b></p></div>
     <div class="col box"><span class="tag">2교시 · 50분</span><h3 style="margin-top:14px">계산하기</h3><p class="small">Query · Key · Value<br>attention 손계산</p><p class="small" style="margin-top:16px"><b>관련된 만큼 가져와 섞는다</b></p></div>
-    <div class="col box"><span class="tag">3교시 · 45분</span><h3 style="margin-top:14px">조립하기</h3><p class="small">진짜 GPT-2 속 들여다보기<br>감귤 하우스 IoT 토론</p><p class="small" style="margin-top:16px"><b>쌓으면 Transformer</b></p></div>
+    <div class="col box"><span class="tag">3교시 · 45분</span><h3 style="margin-top:14px">조립하기</h3><p class="small">진짜 GPT-2 속 들여다보기<br>감귤 하우스 IoT 질문</p><p class="small" style="margin-top:16px"><b>쌓으면 Transformer</b></p></div>
   </div>
 </section>
 
@@ -214,8 +214,8 @@
   </div>
 </section>
 
-<section class="slide" data-notes="손을 들어 투표한다. ①은 컵, ②는 병. 마지막 한 단어만 바꿨는데 가리키는 대상이 바뀐다. 문법이 아니라 상황을 이해해야 풀 수 있다는 점을 짚는다. 이런 문제를 위노그라드 스키마라고 부른다.">
-  <div class="kicker">손들어 투표</div>
+<section class="slide" data-notes="문장마다 학생 한 명에게 묻고, 다른 한 명에게 어떻게 알았는지 묻는다. ①은 컵, ②는 병. 마지막 한 단어만 바꿨는데 가리키는 대상이 바뀐다. 문법이 아니라 상황을 이해해야 풀 수 있다는 점을 짚는다. 이런 문제를 위노그라드 스키마라고 부른다.">
+  <div class="kicker">질문</div>
   <h2>무엇이?</h2>
   <div class="row grow" style="align-items:flex-start">
     <div class="col box"><p style="font-size:32px">병의 물을 컵에 따랐더니<br><b>가득 찼다.</b></p><p style="margin-top:26px">가득 찬 것은? → <b class="reveal" onclick="this.classList.add('shown')">컵</b></p></div>
@@ -224,8 +224,8 @@
   <p style="margin-bottom:26px">마지막 말만 바꿨는데 <span class="hl">돌아보는 단어가 달라졌다</span></p>
 </section>
 
-<section class="slide" data-notes="약 10분: 토론 5분, 발표 5분. 조마다 두 문장 모두 점수를 매기고, 칠판에 조별 점수를 적는다. 정답은 없다. 합이 10이어야 한다는 규칙이 뒤의 softmax(합이 1) 복선이다. 보통 ①은 컵, ②는 병에 몰린다.">
-  <div class="kicker">조별 활동 · 10분</div>
+<section class="slide" data-notes="약 10분. 먼저 1분 동안 각자 점수를 정하게 한다. ①은 두 명, ②는 다른 두 명에게 차례로 점수와 이유를 묻고 칠판에 적는다. 점수가 다르면 왜 다른지 다음 학생에게 묻는다. 정답은 없다. 합이 10이어야 한다는 규칙이 뒤의 softmax(합이 1) 복선이다. 보통 ①은 컵, ②는 병에 몰린다.">
+  <div class="kicker">돌아가며 질문 · 10분</div>
   <h2>관심 점수 10점을 나눠 주자</h2>
   <p>마지막 말을 이해하려면 앞의 어느 단어를 얼마나 봐야 할까?</p>
   <table style="margin-top:20px">
@@ -240,7 +240,7 @@
   </div>
 </section>
 
-<section class="slide" data-notes="버튼을 번갈아 누르며 선 굵기가 바뀌는 것을 보여 준다. 칠판의 조별 점수와 비교한다. 이 비율은 수업용으로 지은 값이다. 실제 모델의 값은 3교시에 GPT-2로 본다.">
+<section class="slide" data-notes="버튼을 번갈아 누르며 선 굵기가 바뀌는 것을 보여 준다. 칠판에 적은 학생들의 점수와 비교한다. 이 비율은 수업용으로 지은 값이다. 실제 모델의 값은 3교시에 GPT-2로 본다.">
   <div class="kicker">눌러 보기</div>
   <h2>마지막 말이 앞을 돌아본다</h2>
   <div style="display:flex;gap:12px;margin-bottom:10px"><button class="btn" id="aFull" onclick="drawArcs('full')">① 가득 찼다</button><button class="btn ghost" id="aEmpty" onclick="drawArcs('empty')">② 텅 비었다</button></div>
@@ -287,19 +287,19 @@
   <p class="small sub" style="margin-top:12px">토큰마다 Q, K, V를 하나씩 다 가지고 있다 · 셋을 만드는 숫자는 학습으로 정해진다 (4일차)</p>
 </section>
 
-<section class="slide" data-notes="약 6분. 학생 3명이 앞으로 나와 단어 카드를 든다. '배'가 질문을 읽고, 세 사람이 이름표를 보여 준다. 반 전체가 0–3점을 매긴다. 자기 자신도 점수를 받는다는 점을 꼭 짚는다. 이어서 '달콤한'을 '바다의'로 바꿔 한 번 더.">
-  <div class="kicker">사람 attention 놀이 · 3명</div>
-  <h2>"저 달콤한 배"를 몸으로 해 보자</h2>
+<section class="slide" data-notes="약 6분. 모두 자리에 앉은 채로 한다. 강사가 '배'의 질문을 읽고, 학생 세 명에게 차례로 묻는다: '저는 몇 점?', '달콤한은 몇 점?', '배 자신은 몇 점?' 이유도 짧게 듣는다. 자기 자신도 점수를 받는다는 점을 꼭 짚는다. 이어서 '달콤한'을 '바다의'로 바꿔 한 번 더.">
+  <div class="kicker">돌아가며 질문 · 6분</div>
+  <h2>"저 달콤한 배", 몇 점씩 줄까?</h2>
   <div class="row">
-    <div class="col box"><h3>학생 A · 저</h3><p class="small">이름표(K): "그냥 가리키는 말"</p></div>
-    <div class="col box"><h3>학생 B · 달콤한</h3><p class="small">이름표(K): "맛, 과일 쪽"</p></div>
-    <div class="col box accent"><h3>학생 C · 배</h3><p class="small">질문(Q): "나는 과일이야, 탈것이야?"</p></div>
+    <div class="col box"><h3>① 저</h3><p class="small">이름표(K): "그냥 가리키는 말"</p></div>
+    <div class="col box"><h3>② 달콤한</h3><p class="small">이름표(K): "맛, 과일 쪽"</p></div>
+    <div class="col box accent"><h3>③ 배</h3><p class="small">질문(Q): "나는 과일이야, 탈것이야?"</p></div>
   </div>
   <ol style="margin-top:24px">
-    <li class="small">C가 질문을 큰 소리로 읽는다</li>
-    <li class="small">A, B, C가 차례로 이름표를 보여 준다 (<b>자기 자신도</b> 포함)</li>
-    <li class="small">반 전체가 얼마나 도움이 되는지 0~3점을 외친다</li>
-    <li class="small">B를 <b>"바다의"</b>로 바꿔서 한 번 더!</li>
+    <li class="small">'배'가 묻는다: "나는 과일이야, 탈것이야?"</li>
+    <li class="small">세 단어가 <b>얼마나 도움이 되나?</b> 0~3점으로 답해 보자 (<b>자기 자신도</b> 포함)</li>
+    <li class="small">왜 그 점수를 줬나?</li>
+    <li class="small">②를 <b>"바다의"</b>로 바꾸면 점수와 답이 어떻게 달라질까?</li>
   </ol>
 </section>
 
@@ -315,8 +315,8 @@
   <p class="tiny" style="margin-top:20px">√d는 점수가 너무 커지지 않게 눌러 주는 값 (d는 K 벡터의 숫자 개수) · 오늘 손계산에서는 생략한다</p>
 </section>
 
-<section class="slide" data-notes="약 14분. 1·2조는 A문장, 3·4조는 B문장. 두 문장은 축만 뒤바뀐 대칭이라 난이도가 같다. 점수 → e의 거듭제곱 표에서 찾기 → 합으로 나누기 → 벡터에 곱해 더하기. 막히면 A문장 첫 점수를 칠판에서 함께 구한다: 배·저 = 1×0 + 1×0 = 0.">
-  <div class="kicker">손계산 · 조별 14분</div>
+<section class="slide" data-notes="약 14분. A문장을 칠판에서 함께 푼다. 학생을 바꿔 가며 단계마다 한 명씩 묻는다: 점수는? 표에서 찾으면? 비율은? 새 좌표는? 그다음 B문장의 답은 계산하지 않고 예상할 수 있는지 한 명에게 묻는다(축만 뒤바뀐 대칭이다). 점수 → e의 거듭제곱 표에서 찾기 → 합으로 나누기 → 벡터에 곱해 더하기. 막히면 A문장 첫 점수를 칠판에서 함께 구한다: 배·저 = 1×0 + 1×0 = 0.">
+  <div class="kicker">함께 손계산 · 14분</div>
   <h2>문장을 읽은 뒤 '배'의 새 좌표는?</h2>
   <div class="row">
     <div class="col">
@@ -327,7 +327,7 @@
         <tr><td><b>바다의</b></td><td class="mono">(0, 3)</td></tr>
         <tr><td><b>배</b></td><td class="mono">(1, 1)</td></tr>
       </table>
-      <div class="box" style="margin-top:18px;padding:14px 20px"><p class="small"><b>1·2조 A</b> "저 달콤한 배"<br><b>3·4조 B</b> "저 바다의 배"</p></div>
+      <div class="box" style="margin-top:18px;padding:14px 20px"><p class="small"><b>A 함께 풀기</b> "저 달콤한 배"<br><b>B 예상하기</b> "저 바다의 배"</p></div>
     </div>
     <div class="col">
       <ol>
@@ -506,7 +506,7 @@
   <p class="small" style="margin-top:22px">우리 손계산: 좌표 <b>2개</b>, 블록 <b>1개</b>. 원리는 같다</p>
 </section>
 
-<section class="slide" data-notes="모든 토큰이 모든 토큰을 보니 토큰이 2배면 쌍은 4배. GPT처럼 앞만 보면 대략 절반이지만 제곱으로 느는 것은 같다. 1일차에서 '토큰이 많으면 요금이 오른다'고 한 이유 가운데 하나다. 실제 서비스는 이미 한 계산을 저장해 다시 쓰는 방법 등으로 줄인다. 다음 토론 1조 문제의 힌트.">
+<section class="slide" data-notes="모든 토큰이 모든 토큰을 보니 토큰이 2배면 쌍은 4배. GPT처럼 앞만 보면 대략 절반이지만 제곱으로 느는 것은 같다. 1일차에서 '토큰이 많으면 요금이 오른다'고 한 이유 가운데 하나다. 실제 서비스는 이미 한 계산을 저장해 다시 쓰는 방법 등으로 줄인다. 뒤에 나올 IoT 질문 1의 힌트.">
   <div class="kicker">공짜는 아니다</div>
   <h2>토큰이 2배면 비교는 4배</h2>
   <table>
@@ -537,14 +537,14 @@
   <p class="tiny" style="margin-top:14px">수업용으로 만든 기록과 비율</p>
 </section>
 
-<section class="slide" data-notes="토론 8분, 발표 6분. 답 힌트: ① 하루 86,400개 → 쌍 약 75억. 1분 평균이면 1,440개 → 약 207만으로 3,600분의 1. 다만 순간적인 변화는 놓칠 수 있다. ② 16비트 14GB라 안 들어가고, 4비트면 3.5GB라 들어간다(다른 메모리도 필요하고 답이 조금 나빠질 수 있다). 인터넷이 끊기면? 온디바이스의 장점. ③ 참고는 되지만 이유의 증명은 아니다. 층과 head가 많고, 비율이 높다고 원인은 아니다. ④ 창 열림 기록이 없으면 못 본다. 센서 고장은 규칙으로 따로 감지하고, 영하면 무조건 경보 같은 결정적 규칙을 함께 둔다.">
-  <div class="kicker">조별 토론 · 8분 + 발표 6분</div>
-  <h2>우리 조의 질문</h2>
+<section class="slide" data-notes="약 14분. 질문마다 학생 2–3명에게 차례로 묻는다. 계산이 필요한 질문 1, 2는 1분쯤 계산할 시간을 준다. 답 힌트: ① 하루 86,400개 → 쌍 약 75억. 1분 평균이면 1,440개 → 약 207만으로 3,600분의 1. 다만 순간적인 변화는 놓칠 수 있다. ② 16비트 14GB라 안 들어가고, 4비트면 3.5GB라 들어간다(다른 메모리도 필요하고 답이 조금 나빠질 수 있다). 인터넷이 끊기면? 온디바이스의 장점. ③ 참고는 되지만 이유의 증명은 아니다. 층과 head가 많고, 비율이 높다고 원인은 아니다. ④ 창 열림 기록이 없으면 못 본다. 센서 고장은 규칙으로 따로 감지하고, 영하면 무조건 경보 같은 결정적 규칙을 함께 둔다.">
+  <div class="kicker">돌아가며 질문 · 14분</div>
+  <h2>여러분이 하우스 주인이라면?</h2>
   <div class="row" style="flex-wrap:wrap;gap:20px">
-    <div class="box" style="flex:1 1 45%"><span class="tag">1조</span><p class="small" style="margin-top:8px">온도를 <b>1초마다</b> 하루 모으면 토큰이 몇 개, 쌍은 몇 개? 어떻게 줄일까?</p></div>
-    <div class="box" style="flex:1 1 45%"><span class="tag">2조</span><p class="small" style="margin-top:8px">하우스 기기 메모리는 <b>8GB</b>. 파라미터 70억 개 모델이 들어갈까? (숫자당 2바이트, 0.5바이트)</p></div>
-    <div class="box" style="flex:1 1 45%"><span class="tag">3조</span><p class="small" style="margin-top:8px">농장 주인이 "왜 울렸나?" 묻는다. <b>attention 비율</b>을 이유로 보여 줘도 될까?</p></div>
-    <div class="box" style="flex:1 1 45%"><span class="tag">4조</span><p class="small" style="margin-top:8px"><b>창문 센서가 고장</b> 나서 2시 기록이 없다면? 모델만 믿어도 될까?</p></div>
+    <div class="box" style="flex:1 1 45%"><span class="tag">질문 1</span><p class="small" style="margin-top:8px">온도를 <b>1초마다</b> 하루 모으면 토큰이 몇 개, 쌍은 몇 개? 어떻게 줄일까?</p></div>
+    <div class="box" style="flex:1 1 45%"><span class="tag">질문 2</span><p class="small" style="margin-top:8px">하우스 기기 메모리는 <b>8GB</b>. 파라미터 70억 개 모델이 들어갈까? (숫자당 2바이트, 0.5바이트)</p></div>
+    <div class="box" style="flex:1 1 45%"><span class="tag">질문 3</span><p class="small" style="margin-top:8px">농장 주인이 "왜 울렸나?" 묻는다. <b>attention 비율</b>을 이유로 보여 줘도 될까?</p></div>
+    <div class="box" style="flex:1 1 45%"><span class="tag">질문 4</span><p class="small" style="margin-top:8px"><b>창문 센서가 고장</b> 나서 2시 기록이 없다면? 모델만 믿어도 될까?</p></div>
   </div>
 </section>
 

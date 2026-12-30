@@ -172,12 +172,12 @@
   <h2>세 시간, 세 단계</h2>
   <div class="row" style="">
     <div class="col box "><span class="tag">1교시 · 45분</span><h3 style="margin-top:12px">사진을 읽는 기계</h3><p class="small">CNN<br>3×3 필터 손계산</p></div>
-    <div class="col box "><span class="tag">2교시 · 50분</span><h3 style="margin-top:12px">순서를 읽는 기계</h3><p class="small">RNN<br>한 단어 전언 게임</p></div>
+    <div class="col box "><span class="tag">2교시 · 50분</span><h3 style="margin-top:12px">순서를 읽는 기계</h3><p class="small">RNN<br>한 단어로 이어 말하기</p></div>
     <div class="col box accent"><span class="tag">3교시 · 45분</span><h3 style="margin-top:12px">전체를 다시 보는 기계</h3><p class="small">seq2seq → attention<br>사진도 토큰(ViT)</p></div>
   </div>  <p class="" style="margin-top:34px">공통 질문: <b>이 기계는 무엇을 잘하고, 어디서 막혔나?</b></p>
 </section>
 
-<section class="slide section" data-notes="1교시 시작. 워크시트(5×5 이미지와 3×3 필터)를 나눠 준다.">
+<section class="slide section" data-notes="1교시 시작. 종이와 펜을 꺼내게 한다. 오늘도 조별 활동 없이 학생 몇 명에게 돌아가며 질문한다.">
   <div class="center" style="align-items:flex-start;text-align:left">
     <div class="kicker">1교시 · 45분</div>
     <h1>사진에는<br>공간의 구조가 있다</h1>
@@ -203,14 +203,14 @@
   </div>
 </section>
 
-<section class="slide" data-notes="약 12분. 첫 칸은 함께 푼다. −1, 0, 1만 있어 빼기만 하면 된다. 두 필터는 대칭이라 난이도가 같다. 빨리 끝난 조는 반대 필터도 해 본다.">
-  <div class="kicker">손계산 · 조별 12분</div>
+<section class="slide" data-notes="약 12분. 첫 칸은 함께 푼다. −1, 0, 1만 있어 빼기만 하면 된다. 세로 필터의 나머지 칸을 2분쯤 각자 계산하게 한 뒤, 한 칸에 한 명씩 돌아가며 답을 묻는다. 가로 필터는 계산하기 전에 어디가 클지 한두 명에게 예상을 묻는다.">
+  <div class="kicker">함께 손계산 · 12분</div>
   <h2>경계선을 손으로 찾아보자</h2>
   <div class="row" style="gap:44px">
     <div><div class="gcap">사진 5×5</div><div class="gridn sm" style="grid-template-columns:repeat(5,auto)"><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="on">1</i><i class="on">1</i><i class="on">1</i><i class="">0</i><i class="">0</i><i class="on">1</i><i class="on">1</i><i class="on">1</i><i class="">0</i><i class="">0</i><i class="on">1</i><i class="on">1</i><i class="on">1</i></div></div>
-    <div><div class="gcap">1·2조: 세로 필터</div><div class="gridn sm" style="grid-template-columns:repeat(3,auto)"><i class="neg">−1</i><i class="">0</i><i class="on">1</i><i class="neg">−1</i><i class="">0</i><i class="on">1</i><i class="neg">−1</i><i class="">0</i><i class="on">1</i></div><div class="gcap" style="margin-top:22px">3·4조: 가로 필터</div><div class="gridn sm" style="grid-template-columns:repeat(3,auto)"><i class="neg">−1</i><i class="neg">−1</i><i class="neg">−1</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="on">1</i><i class="on">1</i><i class="on">1</i></div></div>
+    <div><div class="gcap">먼저: 세로 필터</div><div class="gridn sm" style="grid-template-columns:repeat(3,auto)"><i class="neg">−1</i><i class="">0</i><i class="on">1</i><i class="neg">−1</i><i class="">0</i><i class="on">1</i><i class="neg">−1</i><i class="">0</i><i class="on">1</i></div><div class="gcap" style="margin-top:22px">다음: 가로 필터</div><div class="gridn sm" style="grid-template-columns:repeat(3,auto)"><i class="neg">−1</i><i class="neg">−1</i><i class="neg">−1</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="on">1</i><i class="on">1</i><i class="on">1</i></div></div>
     <div><div class="gcap">결과 3×3</div><div class="gridn " style="grid-template-columns:repeat(3,auto)"><i >?</i><i >?</i><i >?</i><i >?</i><i >?</i><i >?</i><i >?</i><i >?</i><i >?</i></div></div>
-    <div class="col"><p class="small"><b>첫 칸 함께 풀기 (세로 필터)</b></p><p class="small" style="margin-top:8px">왼쪽 위 3×3에서 밝은 칸은 오른쪽 아래 한 칸뿐</p><p class="small" style="margin-top:8px">1 × 1 = <b>1</b></p><p class="small sub" style="margin-top:20px">나머지 여덟 칸은 조에서!</p></div>
+    <div class="col"><p class="small"><b>첫 칸 함께 풀기 (세로 필터)</b></p><p class="small" style="margin-top:8px">왼쪽 위 3×3에서 밝은 칸은 오른쪽 아래 한 칸뿐</p><p class="small" style="margin-top:8px">1 × 1 = <b>1</b></p><p class="small sub" style="margin-top:20px">나머지 여덟 칸은 한 칸씩 돌아가며 답해 보자</p></div>
   </div>
 </section>
 
@@ -272,7 +272,7 @@
   </div>
 </section>
 
-<section class="slide section" data-notes="2교시 시작. 게임이 있으니 책상을 조금 밀어 자리를 만든다.">
+<section class="slide section" data-notes="2교시 시작.">
   <div class="center" style="align-items:flex-start;text-align:left">
     <div class="kicker">2교시 · 50분</div>
     <h1>글과 센서에는<br>순서가 있다</h1>
@@ -288,20 +288,25 @@
   </div>  <p class="" style="margin-top:36px">들어 있는 것은 거의 같다. <span class="hl">순서가 뜻을 바꾼다</span></p>  <p class="small" style="margin-top:24px">냉해 경보는 어느 쪽에서 울려야 할까?</p>
 </section>
 
-<section class="slide" data-notes="약 12분: 준비 2분, 게임 두 번 7분, 이야기 3분. 카드 내용은 줄 선 학생에게만 보여 준다(화면은 게임이 끝난 뒤에 넘겨도 좋다). 보통 뒤쪽 &quot;얼었다&quot;만 남고 &quot;어제, 서귀포&quot;가 사라진다. 인원이 적으면 5명으로 줄인다.">
-  <div class="kicker">전언 게임 · 12분</div>
-  <h2>한 단어로만 넘겨라</h2>
-  <ol>
-    <li>8명이 한 줄로 선다. 각자 <b>단어 카드 한 장</b>을 받는다</li>
-    <li>앞사람의 <b>한 단어 요약</b> + 내 카드 → 새 <b>한 단어 요약</b></li>
-    <li>새 요약을 뒷사람 귀에 속삭인다</li>
-    <li>마지막 사람이 <b>전체 문장</b>을 맞힌다</li>
-  </ol>
-  <div class="box" style="margin-top:22px"><p class="small">카드 예: <b>어제 / 서귀포 / 하우스에서 / 창문이 / 열려 / 감귤이 / 전부 / 얼었다</b></p></div>
-  <p class="small" style="margin-top:24px">마지막 사람에게 묻기: 언제였나? 어디였나?</p>
+<section class="slide" data-notes="약 12분: 두 번 하고 이야기한다. 모두 자리에 앉은 채로 한다. 버튼을 누르면 단어가 하나씩만 나타나고 앞 단어는 사라진다. 단어마다 다른 학생을 지목해 앞 학생의 요약과 새 단어를 합쳐 딱 한 단어로 말하게 한다. 메모는 금지. 마지막 학생에게 언제, 어디였는지 묻는다. 보통 뒤쪽 '얼었다'만 남고 '어제, 서귀포'가 사라진다. 학생이 적으면 같은 학생에게 두 번 물어도 된다. 끝난 뒤 '전체 보기'로 원래 문장을 보여 준다.">
+  <div class="kicker">돌아가며 질문 · 12분</div>
+  <h2>한 단어로만 이어 말하기</h2>
+  <div class="row grow">
+    <div class="col"><ol>
+      <li>화면에 <b>단어가 하나씩</b> 나온다</li>
+      <li>지목된 사람: 앞사람의 <b>한 단어</b> + 새 단어 → <b>한 단어</b>로 말한다</li>
+      <li>다음 사람은 <b>그 한 단어만</b> 이어받는다</li>
+      <li>마지막 사람에게 묻는다: <b>언제? 어디서?</b></li>
+    </ol></div>
+    <div class="col box accent" style="text-align:center;flex:.8;align-self:flex-start">
+      <p class="small" id="wN">단어 0 / 8</p>
+      <p id="wW" style="font-size:60px;font-weight:800;line-height:1.3;min-height:160px;display:flex;align-items:center;justify-content:center">시작!</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="wStep()">다음 단어 ▸</button><button class="btn ghost" onclick="wAll()">전체 보기</button><button class="btn ghost" onclick="wReset()">처음으로</button></div>
+    </div>
+  </div>
 </section>
 
-<section class="slide" data-notes="RNN = Recurrent Neural Network, 순환 신경망. 게임의 규칙 하나하나가 RNN의 구조에 대응한다.">
+<section class="slide" data-notes="RNN = Recurrent Neural Network, 순환 신경망. 방금 한 이어 말하기의 규칙 하나하나가 RNN의 구조에 대응한다.">
   <div class="kicker">이름 붙이기</div>
   <h2>방금 여러분이 RNN이었다</h2>
   <div class="flow"><div class="step"><b>어제</b><span>요약 1</span></div><div class="arrow">→</div><div class="step"><b>서귀포</b><span>요약 2</span></div><div class="arrow">→</div><div class="step"><b>하우스에서</b><span>요약 3</span></div><div class="arrow">→</div><div class="step"><b>…</b><span>…</span></div><div class="arrow">→</div><div class="step on"><b>얼었다</b><span>마지막 요약</span></div></div>
@@ -319,19 +324,19 @@
   <div class="row" style="">
     <div class="col box "><h3>h</h3><p class="small">지금까지의 기억<br><span class="sub">한 단어 요약</span></p></div>
     <div class="col box accent"><h3>w</h3><p class="small">옛 기억을 얼마나 남기나<br><span class="sub">오늘은 0.5</span></p></div>
-    <div class="col box "><h3>x</h3><p class="small">지금 들어온 값<br><span class="sub">내 카드</span></p></div>
+    <div class="col box "><h3>x</h3><p class="small">지금 들어온 값<br><span class="sub">새로 나온 단어</span></p></div>
   </div>  <p class="tiny" style="margin-top:22px">손계산용으로 줄인 식 · 실제 RNN은 벡터를 쓰고, 입력에도 가중치를 곱하고, 활성화 함수(tanh)를 거친다</p>
 </section>
 
-<section class="slide" data-notes="약 8분. A와 B는 들어온 값이 같고 순서만 다르다. 마지막 질문은 1시 값에 0.5를 세 번 곱하면 된다고 힌트를 준다.">
-  <div class="kicker">손계산 · 조별 8분</div>
+<section class="slide" data-notes="약 8분. A의 2시, 3시, 4시를 한 명씩 차례로 묻는다. B도 다른 학생들에게 같은 식으로 묻는다. A와 B는 들어온 값이 같고 순서만 다르다. 마지막 질문은 1시 값에 0.5를 세 번 곱하면 된다고 힌트를 준다.">
+  <div class="kicker">함께 손계산 · 8분</div>
   <h2>네 시간의 센서 기록을 읽어 보자</h2>
   <p>w = 0.5, 처음 기억은 0. 새 기억 = 0.5 × 옛 기억 + 입력</p>
   <table class="" style="margin-top:18px">
     <tr><th></th><th class="num">1시</th><th class="num">2시</th><th class="num">3시</th><th class="num">4시</th></tr>
-    <tr><td><b>1·2조 A</b> 입력</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">4</td></tr>
+    <tr><td><b>A</b> 입력</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">4</td></tr>
     <tr><td>A의 기억 h</td><td class="num">8</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
-    <tr><td><b>3·4조 B</b> 입력</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">8</td></tr>
+    <tr><td><b>B</b> 입력</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">8</td></tr>
     <tr><td>B의 기억 h</td><td class="num">4</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
   </table>  <p class="" style="margin-top:26px">다 구했으면: 마지막 기억에서 <b>1시의 몫</b>은 얼마나 남았을까?</p>
 </section>
@@ -366,7 +371,7 @@
     <div class="col box "><h3>잊는 문</h3><p class="small">필요 없는 옛 기억을 지운다</p></div>
     <div class="col box "><h3>넣는 문</h3><p class="small">새 정보 중 중요한 것만 적는다</p></div>
     <div class="col box "><h3>꺼내는 문</h3><p class="small">지금 필요한 기억만 꺼낸다</p></div>
-  </div>  <p class="" style="margin-top:34px">전언 게임에 <b>메모장</b>을 하나 준 셈이다. 훨씬 오래 기억한다</p>
+  </div>  <p class="" style="margin-top:34px">이어 말하기에 <b>메모장</b>을 하나 준 셈이다. 훨씬 오래 기억한다</p>
   <div class="box accent" style="margin-top:26px"><p>그래도 남은 두 문제: 아주 길면 여전히 잊고, <b>한 명씩 차례로</b> 해야 해서 느리다</p></div>
 </section>
 
@@ -397,7 +402,7 @@
   </div>
 </section>
 
-<section class="slide" data-notes="약 5분. 전언 게임의 마지막 사람이 통역사라고 상상하게 한다. 원문은 이미 치워졌고 한 단어 요약만 들고 번역해야 한다. 이것이 병목이다.">
+<section class="slide" data-notes="약 5분. 이어 말하기의 마지막 학생이 통역사라고 상상하게 한다. 원문은 이미 치워졌고 한 단어 요약만 들고 번역해야 한다. 이것이 병목이다.">
   <div class="kicker">seq2seq 번역기 · 2014년</div>
   <h2>문장 전체를 벡터 하나에 눌러 담는다</h2>
   <div class="flow"><div class="step"><b>나는</b><span>읽기</span></div><div class="arrow">→</div><div class="step"><b>제주도를</b><span>읽기</span></div><div class="arrow">→</div><div class="step"><b>사랑한다</b><span>읽기</span></div><div class="arrow">→</div><div class="step on"><b>벡터 하나</b><span>문장 전체의<br>요약</span></div><div class="arrow">→</div><div class="step"><b>I</b><span>쓰기</span></div><div class="arrow">→</div><div class="step"><b>love</b><span>쓰기</span></div><div class="arrow">→</div><div class="step"><b>Jeju</b><span>쓰기</span></div></div>
@@ -441,7 +446,7 @@
   <p class="small sub" style="margin-top:18px">빠른 GPU와 많은 데이터도 함께 필요했다</p>
 </section>
 
-<section class="slide" data-notes="약 4분. 자르기 전에 &quot;글을 읽던 기계에 사진을 어떻게 넣을까?&quot;를 먼저 묻는다. 16칸 사진 카드가 있으면 학생들에게 나눠 주고 한 줄로 서게 한다.">
+<section class="slide" data-notes="약 4분. 자르기 전에 &quot;글을 읽던 기계에 사진을 어떻게 넣을까?&quot;를 학생 두세 명에게 먼저 묻는다. 버튼으로 자르고 한 줄로 세운 뒤, 무엇이 글과 같아졌는지 다시 묻는다.">
   <div class="kicker">마지막 반전</div>
   <h2>그 Transformer가 사진까지 읽는다</h2>
   <div class="row" style="align-items:center"><div style="width:440px"><div id="vPic"></div><p class="tiny" style="text-align:center;margin-top:10px" id="vCap">사진 한 장</p></div><div class="col"><p>CNN 없이 사진을 읽을 수 있을까?</p><p style="margin-top:14px">글은 토큰으로 잘랐다. <b>사진도 자르면?</b></p><div style="display:flex;gap:12px;margin-top:26px"><button class="btn" onclick="vSet(1)">16조각으로 자르기</button><button class="btn ghost" onclick="vSet(2)">한 줄로 세우기</button></div><p style="margin-top:14px"><button class="btn ghost" onclick="vSet(0)">처음으로</button></p></div></div>
@@ -477,7 +482,7 @@
   <div class="flow" style="margin-top:30px"><div class="step"><b>사진</b><span>강의실이나<br>창밖</span></div><div class="arrow">→</div><div class="step on"><b>비전 인코더</b><span>조각을 벡터로<br>(ViT)</span></div><div class="arrow">→</div><div class="step on"><b>연결층</b><span>LLM이 아는<br>벡터로 통역</span></div><div class="arrow">→</div><div class="step"><b>LLM</b><span>질문 토큰과<br>함께 읽는다</span></div><div class="arrow">→</div><div class="step"><b>답</b><span>한 토큰씩</span></div></div>  <p class="" style="margin-top:30px">LLM에게는 <b>사진 토큰과 글 토큰이 한 줄</b>로 보인다</p>  <p class="small" style="margin-top:24px">관찰 포인트: 사진에 없는 것을 있다고 하지는 않는가?</p>
 </section>
 
-<section class="slide" data-notes="약 5분. 1분, 1초에 1장이면 11,760토큰. 1초 30장이면 352,800토큰. CCTV 한 시간은 어떨지 슬라이더로 보여 준다. 내일 CCTV 토론의 복선이다.">
+<section class="slide" data-notes="약 5분. 1분, 1초에 1장이면 11,760토큰. 1초 30장이면 352,800토큰. CCTV 한 시간은 어떨지 슬라이더로 보여 준다. 내일 CCTV 질문의 복선이다.">
   <div class="kicker">영상은?</div>
   <h2>영상 = 시간만큼 늘어난 조각</h2>
   <div class="row" style="align-items:center"><div class="col"><p class="small">영상 길이 = <b id="mL"></b></p><input type="range" id="mS" min="1" max="60" value="1" aria-label="영상 길이(분)"><p class="small" style="margin-top:20px">1초에 보는 장면 수</p><div style="display:flex;gap:10px;margin-top:8px" id="mB"></div></div><div class="col box accent" style="text-align:center"><p class="small">장면 1장 = 196토큰으로 치면</p><p style="font-size:60px;font-weight:800;line-height:1.3" id="mT"></p><p class="small" id="mP"></p></div></div>
@@ -586,6 +591,11 @@ function drawF(){
 }
 function setF(k){fk=k;fp=0;drawF();} function stepF(){fp=(fp+1)%9;drawF();} function flipF(i,j){FI[i][j]=1-FI[i][j];drawF();}
 drawF();
+/* ---- 한 단어 이어 말하기 ---- */
+const WS=['어제','서귀포','하우스에서','창문이','열려','감귤이','전부','얼었다'];let wi=0;
+function wShow(t,n,small){const e=document.getElementById('wW');e.textContent=t;e.style.fontSize=small?'30px':'60px';document.getElementById('wN').textContent=n;}
+function wStep(){if(wi<WS.length){wi++;wShow(WS[wi-1],'단어 '+wi+' / 8');}else wShow('언제? 어디서?','마지막 질문',false);}
+function wAll(){wShow(WS.join(' '),'원래 문장',true);} function wReset(){wi=0;wShow('시작!','단어 0 / 8');}
 /* ---- 기억 ---- */
 function drawR(){
   const w=parseFloat(document.getElementById('rS').value),N=21;let h='';
