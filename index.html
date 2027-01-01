@@ -14,13 +14,17 @@
   h1{font-size:clamp(30px,5vw,44px);line-height:1.2;font-weight:800}
   header p{color:#c9d1de;margin-top:14px;font-size:17px;line-height:1.6}
   main{padding:32px 24px 56px}
-  a.day,div.day{display:flex;gap:20px;align-items:center;background:#fff;border-radius:14px;padding:20px 24px;margin-bottom:14px;text-decoration:none;color:inherit;border:1.5px solid #e3e7ee}
-  a.day:hover{border-color:#e8772e}
-  .n{font-weight:800;font-size:15px;color:#e8772e;min-width:64px}
-  .q{font-size:19px;font-weight:700}
-  .d{font-size:14px;color:#5b6577;margin-top:4px}
-  div.day{opacity:.55}
-  .go{margin-left:auto;font-weight:700;color:#e8772e;white-space:nowrap}
+  .dayh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:26px 0 12px}
+  .n{font-weight:800;font-size:16px;color:#e8772e;white-space:nowrap}
+  .n small{color:#5b6577;font-weight:600;font-size:14px;margin-left:6px}
+  .q{font-size:20px;font-weight:700;line-height:1.4;word-break:keep-all}
+  .g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .c{display:block;background:#fff;border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;border:1.5px solid #e3e7ee}
+  a.c:hover,a.c:focus-visible{border-color:#e8772e;outline:none}
+  .c small{color:#5b6577;font-size:14px}.c b{display:block;font-size:18px;margin:4px 0 6px;line-height:1.35;word-break:keep-all}
+  .c p{font-size:14px;color:#5b6577;line-height:1.55;word-break:keep-all}
+  .back{display:inline-block;color:#c9d1de;margin-top:18px;font-size:15px}
+  @media(max-width:720px){.g{grid-template-columns:1fr}}
   footer{text-align:center;color:#8a93a3;font-size:13px;padding-bottom:32px}
 </style>
 </head>
@@ -28,15 +32,21 @@
 <header><div class="wrap">
   <div class="kicker">지능형 IoT 시스템 분석 및 설계 · 2026 동계 계절학기 · 제주</div>
   <h1>ChatGPT 분해하기</h1>
-  <p>너희가 매일 쓰는 ChatGPT가 무엇인지 알고 쓰자. 대면 5일 동안 바깥에서 안으로 한 겹씩 벗겨 내려간다.</p>
+  <p>ChatGPT의 입력에서 출발해 내부 구조와 학습 원리까지, 연속된 네 개의 질문으로 분석한다. 4일 동안 하루 3차시씩 모두 12차시로 진행하고, 마지막 날에는 기말고사를 본다.</p>
 </div></header>
 <main><div class="wrap">
-  <a class="day" href="day1/"><span class="n">1일차</span><span><div class="q">질문을 치면 무슨 일이 일어나나?</div><div class="d">1/8 (금) · 토큰, 임베딩, 다음 토큰 확률, 환각</div></span><span class="go">열기 →</span></a>
-  <a class="day" href="day2/"><span class="n">2일차</span><span><div class="q">그 확률은 누가 계산하나?</div><div class="d">1/11 (월) · attention, Query·Key·Value, Transformer</div></span><span class="go">열기 →</span></a>
-  <div class="day"><span class="n">3일차</span><span><div class="q">그전에는 왜 이렇게 하지 않았나?</div><div class="d">1/12 (화) · CNN, RNN, seq2seq · 준비 중</div></span></div>
-  <div class="day"><span class="n">4일차</span><span><div class="q">그 숫자들은 어떻게 정해졌나?</div><div class="d">1/13 (수) · 손실, 경사하강법, 역전파 · 준비 중</div></span></div>
-  <div class="day"><span class="n">5일차</span><span><div class="q">사진과 영상은 어떻게 알아보나?</div><div class="d">1/14 (목) · ViT, 멀티모달, VideoLLM · 준비 중</div></span></div>
+<div class="dayh"><span class="n">1일차<small>1/8 (금)</small></span><span class="q">질문을 입력하면 ChatGPT는 어떻게 답을 생성하는가?</span></div>
+<div class="g"><a class="c" href="day1/1/"><small>1차시 · 45분</small><b>토큰화</b><p>토크나이저의 요구 조건, BPE의 학습과 인코딩, 영문·한글 예시</p></a><a class="c" href="day1/2/"><small>2차시 · 50분</small><b>임베딩과 벡터 공간</b><p>임베딩 행렬, 내적과 코사인 유사도, 최근접 탐색, 이상 감지</p></a><a class="c" href="day1/3/"><small>3차시 · 45분</small><b>확률분포와 생성</b><p>softmax, 난수 샘플링, temperature, 자기회귀 생성, 환각과 RAG</p></a></div>
+<div class="dayh"><span class="n">2일차<small>1/11 (월)</small></span><span class="q">그 확률분포는 어떤 구조가 계산하는가?</span></div>
+<div class="g"><a class="c" href="day2/1/"><small>4차시 · 45분</small><b>Attention</b><p>Query·Key·Value, 참조 비율의 손계산, 행렬 계산과 구현</p></a><a class="c" href="day2/2/"><small>5차시 · 50분</small><b>Transformer 블록</b><p>Multi-head, 위치 인코딩, causal mask, FFN, 잔차 연결</p></a><a class="c" href="day2/3/"><small>6차시 · 45분</small><b>규모와 추론 비용</b><p>가중치 수, 양자화, O(n²), KV 캐시, 배치 위치</p></a></div>
+<div class="dayh"><span class="n">3일차<small>1/12 (화)</small></span><span class="q">Transformer는 이전 신경망의 어떤 한계를 해결했는가?</span></div>
+<div class="g"><a class="c" href="day3/1/"><small>7차시 · 45분</small><b>합성곱 신경망(CNN)</b><p>지역성과 가중치 공유, 필터의 손계산, 수용 영역, 불량 검출</p></a><a class="c" href="day3/2/"><small>8차시 · 50분</small><b>순환 신경망(RNN)</b><p>상태의 갱신, 장기 의존성, LSTM, 병렬화의 한계</p></a><a class="c" href="day3/3/"><small>9차시 · 45분</small><b>Attention으로의 전환과 ViT</b><p>seq2seq, cross-attention, 병렬성, 이미지 토큰, 멀티모달</p></a></div>
+<div class="dayh"><span class="n">4일차<small>1/13 (수)</small></span><span class="q">그 많은 가중치의 값은 어떻게 정해지는가?</span></div>
+<div class="g"><a class="c" href="day4/1/"><small>10차시 · 45분</small><b>신경망과 손실함수</b><p>인공 뉴런, XOR, 비선형 함수, 평균 제곱 오차, 교차 엔트로피</p></a><a class="c" href="day4/2/"><small>11차시 · 50분</small><b>경사하강법과 역전파</b><p>기울기, 학습률, 연쇄 법칙의 손계산, 미니배치와 Adam</p></a><a class="c" href="day4/3/"><small>12차시 · 45분</small><b>대규모 학습과 시스템 적용</b><p>기울기 소실, 사전 학습과 RLHF, 과적합, LoRA, 시스템 설계</p></a></div>
+<div class="dayh"><span class="n">5일차<small>1/14 (목)</small></span><span class="q">기말고사</span></div>
+<div class="c"><p>수업과 같은 시간에 시작한다. 시험 범위는 동영상 강의다.</p></div>
+
 </div></main>
-<footer>슬라이드 안에서: ←/→ 이동 · F 전체 화면 · N 강사 노트</footer>
+<footer>슬라이드 안에서: ←/→ 이동 · F 전체 화면 · N 강사 노트 · ☰ 목차</footer>
 </body>
 </html>

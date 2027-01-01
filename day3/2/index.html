@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8차시 순환 신경망(RNN) · ChatGPT 분해하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../assets/deck.css?v=1">
+</head>
+<body data-foot="ChatGPT 분해하기 · 8차시 순환 신경망(RNN)" data-next="../../day3/3/">
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+<section class="slide title" data-notes="약 1분. 7차시에서는 공간 구조를 다루었다. 이번에는 시간과 순서를 다룬다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 3일차 2교시 · 50분</div><h1><small>8차시</small>순환 신경망(RNN)</h1><p style="margin-top:26px;font-size:30px">순서를 가진 데이터는 어떻게 처리해 왔는가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 12일 (화)</p></div></section>
+<section class="slide " data-notes="약 1분. 열두 차시 가운데 현재 위치를 확인한다. 회색은 이미 다룬 차시다.">
+<div class="kicker">3일차의 질문</div>
+<h2>Transformer는 이전 신경망의 어떤 한계를 해결했는가?</h2>
+<div class="map"><div class="md"><b>1일차</b><small>1/8 금</small></div><div class="mc done"><small>1차시</small><b>토큰화</b></div><div class="mc done"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc done"><small>3차시</small><b>확률분포와 생성</b></div><div class="md"><b>2일차</b><small>1/11 월</small></div><div class="mc done"><small>4차시</small><b>Attention</b></div><div class="mc done"><small>5차시</small><b>Transformer 블록</b></div><div class="mc done"><small>6차시</small><b>규모와 추론 비용</b></div><div class="md cur"><b>3일차</b><small>1/12 화</small></div><div class="mc done"><small>7차시</small><b>합성곱 신경망(CNN)</b></div><div class="mc cur"><small>8차시</small><b>순환 신경망(RNN)</b></div><div class="mc"><small>9차시</small><b>Attention으로의 전환과 ViT</b></div><div class="md"><b>4일차</b><small>1/13 수</small></div><div class="mc"><small>10차시</small><b>신경망과 손실함수</b></div><div class="mc"><small>11차시</small><b>경사하강법과 역전파</b></div><div class="mc"><small>12차시</small><b>대규모 학습과 시스템 적용</b></div></div>
+</section>
+<section class="slide " data-notes="약 1분. 아래 줄은 이번 차시의 진행 순서다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
+<div class="kicker">학습 목표</div>
+<h2>이번 차시를 마치면 할 수 있어야 하는 일</h2>
+<ol class="goals"><li>상태의 갱신으로 순차 데이터를 처리하는 원리를 설명한다</li><li>작은 기록에서 상태를 계산하고 정보의 감쇠를 확인한다</li><li>LSTM의 개선점과 RNN에 남은 두 가지 한계를 구분한다</li></ol><div class="parts"><span>순차 데이터</span><span>상태 갱신</span><span>장기 의존성</span><span>LSTM</span><span>병렬화의 한계</span><span>IoT 적용</span></div>
+</section>
+<section class="slide " data-notes="약 2분. 냉해 경보는 두 기록 가운데 어느 쪽에서 울려야 하는지 한 명에게 묻는다. 평균은 같은데 의미가 반대라는 점을 확인한다.">
+<div class="kicker">순차 데이터</div>
+<h2>순서가 바뀌면 의미가 바뀐다</h2>
+<div class="row" style="margin-top:0px;"><div class="col box "><h3>문장</h3><p class="small">"개가 사람을 물었다"<br>"사람이 개를 물었다"</p></div><div class="col box "><h3>센서 기록</h3><p class="small">10℃ → 5℃ → 0℃ (냉각)<br>0℃ → 5℃ → 10℃ (회복)</p></div></div><div class="row" style="margin-top:24px;"><div class="col box "><h3>특징 1 · 순서</h3><p class="small">같은 원소라도 배열에 따라 <b>의미가 달라진다</b></p></div><div class="col box "><h3>특징 2 · 가변 길이</h3><p class="small">문장도 기록도 <b>길이가 정해져 있지 않다</b></p></div><div class="col box accent"><h3>특징 3 · 장기 의존성</h3><p class="small">현재의 의미가 <b>오래전 원소</b>에 달려 있을 수 있다</p></div></div><p class="mid" style="margin-top:28px">CNN은 고정된 크기의 영역을 본다. 세 특징을 함께 다루려면 다른 구조가 필요하다</p>
+</section>
+<section class="slide " data-notes="약 2분. 10분 전까지만 저장하는 온도 기록 장치를 예로 들어 고정된 창의 한계를 한 명에게 설명하게 한다.">
+<div class="kicker">단순한 방법의 한계</div>
+<h2>평균과 고정된 창으로는 충분하지 않다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>방법</th><th>계산</th><th>장점</th><th>한계</th></tr><tr><td>평균</td><td>모든 원소를 더해 나눈다</td><td>길이에 상관없이 크기가 일정하다</td><td><b>순서</b>를 잃는다</td></tr><tr><td>고정된 창</td><td>최근 k개를 이어 붙인다</td><td>순서를 유지한다</td><td>k보다 오래된 정보를 <b>볼 수 없다</b></td></tr><tr><td>창을 키운다</td><td>k를 늘린다</td><td>더 오래 본다</td><td>가중치가 k에 비례해 늘어난다</td></tr><tr class="hi"><td>필요한 것</td><td>지금까지 읽은 내용의 <b>요약을 갱신</b>한다</td><td>길이에 상관없이 크기가 일정하다</td><td>무엇을 남길지 정해야 한다</td></tr></table><div class="box accent" style="margin-top:30px"><p class="mid">읽은 내용을 고정된 크기의 <b>상태(state)</b>에 담고, 새 입력이 올 때마다 갱신한다</p></div>
+</section>
+<section class="slide " data-notes="약 3분. 자판기나 문자열 인식기를 FSM의 예로 떠올리게 한다. 과거를 다시 볼 수 없다는 제약을 강조한다. 이것이 attention과의 근본적인 차이다.">
+<div class="kicker">상태의 갱신</div>
+<h2>순환 신경망은 학습되는 상태 기계다</h2>
+<div class="formula" style="font-size:46px;margin-top:0px"><i>h<sub>t</sub></i> = <i>f</i> ( <i>h</i><sub><i>t</i>−1</sub> , <i>x<sub>t</sub></i> )</div><table class="tight" style="margin-top:14px"><tr><th></th><th>유한 상태 기계(FSM)</th><th>순환 신경망(RNN)</th></tr><tr><td>상태</td><td>정해진 몇 개 가운데 하나</td><td>실수 벡터</td></tr><tr><td>전이 규칙</td><td>사람이 표로 작성한다</td><td><b>학습으로</b> 정해지는 함수 f</td></tr><tr><td>출력</td><td>상태에 대응하는 기호</td><td>상태에서 계산한 벡터</td></tr><tr><td>공통점</td><td>현재 상태와 입력만으로 다음 상태를 정한다</td><td>현재 상태와 입력만으로 다음 상태를 정한다</td></tr></table><p class="mid" style="margin-top:26px">과거의 모든 정보는 h에 담긴 만큼만 전달된다. 이 제약이 장점이자 한계가 된다</p>
+</section>
+<section class="slide " data-notes="약 3분. 가중치 수를 한 명에게 계산하게 한다. 가중치의 수에 n이 나타나지 않는다는 점을 확인한다. 반복문의 몸체가 바로 앞 반복의 결과를 쓴다는 점을 기억해 두게 한다.">
+<div class="kicker">정의</div>
+<h2>하나의 식을 모든 시점에서 반복한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><div class="formula" style="font-size:34px;margin-top:0px"><i>h<sub>t</sub></i> = tanh( <i>W h</i><sub><i>t</i>−1</sub> + <i>U x<sub>t</sub></i> + <i>b</i> )</div><pre style="margin-top:10px">h = zeros(d)
+<b>for</b> x <b>in</b> sequence:        <i># 길이 n</i>
+    h = tanh(W @ h + U @ x + b)
+<b>return</b> h                  <i># 마지막 상태</i></pre></div><div class="col" style="flex:1"><div class="col box "><h3>가중치 공유</h3><p class="small">W, U, b는 <b>모든 시점에서 같다</b>. 7차시의 필터가 공간에서 공유된 것처럼 시간에서 공유된다</p></div><div style="height:14px"></div><div class="col box "><h3>tanh</h3><p class="small">값을 −1과 1 사이로 제한해 상태가 무한히 커지는 것을 막는다</p></div><div style="height:14px"></div><div class="col box accent"><h3>문장 길이</h3><p class="small">반복 횟수만 달라지므로 <b>어떤 길이든</b> 처리한다</p></div></div></div><p class="mid" style="margin-top:24px">예: 입력 100차원, 상태 128차원이면 가중치는 128 × 128 + 128 × 100 + 128 = <span class="reveal" onclick="this.classList.add('shown')"><b>29,312개</b></span></p>
+</section>
+<section class="slide " data-notes="약 2분. 같은 상자가 시점마다 반복되고 상태가 옆으로 전달된다. 길이가 100인 기록은 100층의 신경망과 같다는 해석을 한 명에게 이끌어 낸다. 학습에서 생기는 문제는 12차시에서 다룬다.">
+<div class="kicker">시간 축으로 펼치기</div>
+<h2>반복을 풀어 쓰면 깊은 신경망이 된다</h2>
+<div class="player" id="un" style="margin-top:0px"></div>
+</section>
+<section class="slide " data-notes="약 5분. A와 B를 각자 2분 계산하게 한 뒤 칸마다 한 명씩 묻는다. 4시의 값은 그대로 1배 남는다는 점과 비교하게 한다. 실제 RNN은 벡터를 쓰고 tanh를 거치지만 감쇠의 원리는 같다.">
+<div class="kicker">손계산</div>
+<h2>두 기록의 마지막 상태를 구하라</h2>
+<p class="mid" style="margin-top:0px">계산을 줄이기 위해 h<sub>새</sub> = 0.5 × h<sub>이전</sub> + x로 둔다. 처음 상태는 0이다</p><table class="tight" style="margin-top:20px"><tr><th></th><th class="num">1시</th><th class="num">2시</th><th class="num">3시</th><th class="num">4시</th><th class="num">마지막 상태에 남은 1시 값의 몫</th></tr><tr><td>기록 A</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td class="num"></td></tr><tr class="hi"><td>A의 상태</td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">8</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">4</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">2</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')"><b>5</b></span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">8 × 0.5³ = <b>1</b></span></td></tr><tr><td>기록 B</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">8</td><td class="num"></td></tr><tr class="hi"><td>B의 상태</td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">4</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">2</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">1</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')"><b>8.5</b></span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">4 × 0.5³ = <b>0.5</b></span></td></tr></table><div class="row" style="margin-top:26px;"><div class="col box "><h3>순서의 구별</h3><p class="small">들어온 값은 같지만 마지막 상태가 다르다. <b>순서를 구별한다</b></p></div><div class="col box accent"><h3>정보의 감쇠</h3><p class="small">1시의 값은 세 단계 만에 <b>8분의 1</b>만 남는다</p></div></div>
+</section>
+<section class="slide " data-notes="약 3분. w = 0.9에서도 20단계 뒤에는 12%만 남고, 1.2이면 약 38배로 커진다. 정확히 1을 유지해야만 기억이 보존된다는 점을 한 명이 결론으로 말하게 한다. 실제 RNN에서는 tanh가 상태의 폭발은 막지만, 학습할 때의 기울기는 폭발할 수 있다.">
+<div class="kicker">감쇠와 폭발</div>
+<h2>같은 수를 반복해서 곱한 결과</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.5"><svg id="dc" viewBox="0 0 680 360" width="100%" role="img" aria-label="걸음에 따른 기억의 크기"></svg></div><div class="col" style="flex:1"><label class="sl"><span>비율 w</span><input type="range" id="dW" min="0.1" max="1.2" step="0.05" value="0.5" aria-label="비율 w"><b id="dWV"></b></label><div id="dO" style="margin-top:12px;"></div><p class="small" style="margin-top:16px">첫 입력 1이 t단계 뒤에는 w<sup>t</sup>만큼 남는다</p></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 빈칸에 올 말을 묻고, 어느 단어를 근거로 삼았는지 묻는다. attention이라면 첫 단어를 직접 참조할 수 있다는 점은 아직 말하지 않고 9차시로 남긴다.">
+<div class="kicker">장기 의존성</div>
+<h2>필요한 정보가 멀리 있을수록 어렵다</h2>
+<div class="box" style="padding:26px 30px"><p style="line-height:1.9"><b class="hl">제주</b>에서 태어난 그는 대학을 마치고 서울에서 십 년 동안 일했으며, 여러 나라를 여행하면서 다양한 사람을 만났지만, 고향 친구와 통화할 때면 자연스럽게 <b style="color:var(--accent)">_____</b> 사투리를 쓴다.</p></div><div class="row" style="margin-top:30px;"><div class="col box "><h3>필요한 정보</h3><p class="small">빈칸을 채우려면 문장의 <b>첫 단어</b>가 필요하다. 사이에 스무 개가 넘는 단어가 있다</p></div><div class="col box accent"><h3>RNN의 상황</h3><p class="small">그사이 상태는 단어마다 <b>스무 번 넘게 갱신</b>된다. 첫 단어의 흔적은 서울, 여행 같은 새 정보에 밀려난다</p></div></div>
+</section>
+<section class="slide " data-notes="약 4분. f = 1, i = 0이면 기억이 그대로 보존된다는 점을 식에서 한 명에게 찾게 한다. 앞 장에서 고정된 비율 w였던 것이 입력에 따라 달라지는 값 f가 되었다는 점이 핵심이다. 1997년에 제안되었다.">
+<div class="kicker">LSTM</div>
+<h2>기억을 보존하는 경로를 따로 둔다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.1"><svg viewBox="0 0 600 360" width="100%" role="img" aria-label="LSTM의 세 게이트"><defs><marker id="m8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b2333"/></marker></defs><line x1="20" y1="80" x2="575" y2="80" stroke="#1f9d6b" stroke-width="7"/><text x="20" y="52" font-size="21" font-weight="700" fill="#1f9d6b">셀 상태 c (장기 기억)</text><line x1="20" y1="300" x2="575" y2="300" stroke="#1b2333" stroke-width="3" marker-end="url(#m8)"/><text x="20" y="334" font-size="21" font-weight="700" fill="#1b2333">은닉 상태 h, 입력 x</text><g font-size="21" font-weight="700" text-anchor="middle"><g stroke="#1b2333" stroke-width="3" marker-end="url(#m8)"><path d="M130 298V222"/><path d="M130 164V104"/><path d="M300 298V222"/><path d="M300 164V104"/><path d="M460 84V160"/><path d="M460 218V294"/></g><g fill="#fdf0e6" stroke="#e8772e" stroke-width="2.5"><rect x="62" y="166" width="136" height="54" rx="10"/><rect x="232" y="166" width="136" height="54" rx="10"/><rect x="392" y="162" width="136" height="54" rx="10"/></g><g fill="#1b2333"><text x="130" y="200">망각 f</text><text x="300" y="200">입력 i</text><text x="460" y="196">출력 o</text></g><g fill="#fff" stroke="#1b2333" stroke-width="2.5"><circle cx="130" cy="80" r="21"/><circle cx="300" cy="80" r="21"/></g><text x="130" y="88" font-size="26">×</text><text x="300" y="88" font-size="26">+</text></g></svg></div><div class="col" style="flex:1"><div class="formula" style="font-size:32px;margin-top:0px"><i>c<sub>t</sub></i> = <i>f<sub>t</sub></i> ⊙ <i>c</i><sub><i>t</i>−1</sub> + <i>i<sub>t</sub></i> ⊙ <i>c̃<sub>t</sub></i><br><i>h<sub>t</sub></i> = <i>o<sub>t</sub></i> ⊙ tanh(<i>c<sub>t</sub></i>)</div><table class="tight" style="margin-top:8px"><tr><th>게이트</th><th>결정하는 것</th></tr><tr><td>망각 f</td><td>이전 기억을 얼마나 남길 것인가</td></tr><tr><td>입력 i</td><td>새 정보를 얼마나 기록할 것인가</td></tr><tr><td>출력 o</td><td>기억을 얼마나 내보낼 것인가</td></tr></table><p class="small" style="margin-top:16px">게이트는 h와 x로 계산한 <b>0과 1 사이의 값</b>이다. ⊙는 성분별 곱이다</p></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 1번째 시점에 중요한 신호 1이 들어오고, 이후에는 잡음만 들어온다고 가정했다. LSTM은 중요한 신호에서만 입력 게이트를 열도록 학습된 상태를 흉내 낸 것이다. f를 낮추면 LSTM도 잊는다. 잊어야 할 때도 있다는 점을 한 명에게 예를 들어 설명하게 한다.">
+<div class="kicker">실험</div>
+<h2>게이트가 기억을 지키는 모습</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.5"><svg id="ls" viewBox="0 0 680 350" width="100%" role="img" aria-label="RNN과 LSTM의 기억 비교"></svg></div><div class="col" style="flex:1"><label class="sl"><span>망각 게이트 f</span><input type="range" id="lF" min="0" max="1" step="0.05" value="1" aria-label="망각 게이트 f"><b id="lFV"></b></label><div id="lO" style="margin-top:10px;"></div><div class="btns" style="margin-top:14px"><button class="btn" onclick="lsNew()">새 기록 생성</button></div></div></div>
+</section>
+<section class="slide " data-notes="약 2분. LSTM의 가중치가 4배인 이유를 한 명에게 묻는다. 세 게이트와 후보 기억을 각각 같은 크기의 식으로 계산하기 때문이다.">
+<div class="kicker">변형과 비교</div>
+<h2>게이트 구조를 단순하게 만든 GRU</h2>
+<table class="tight" style="margin-top:0px"><tr><th></th><th>기본 RNN</th><th>LSTM</th><th>GRU</th></tr><tr><td>상태</td><td>h</td><td>h와 c</td><td>h</td></tr><tr><td>게이트</td><td>없음</td><td>3개</td><td>2개</td></tr><tr><td>가중치 수 (상대값)</td><td>1</td><td>4</td><td>3</td></tr><tr><td>장기 기억</td><td>약하다</td><td>강하다</td><td>강하다</td></tr><tr><td>제안 연도</td><td>1980년대 후반~1990년</td><td>1997</td><td>2014</td></tr></table><div class="row" style="margin-top:28px;"><div class="col box "><h3>활용</h3><p class="small">2010년대 중반까지 음성 인식, 기계 번역, 문장 생성의 표준 구조였다</p></div><div class="col box accent"><h3>선택 기준</h3><p class="small">자료와 메모리가 적으면 GRU, 더 긴 기억이 필요하면 LSTM을 먼저 시험한다. 차이는 과제마다 다르다</p></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 병렬 프로그래밍에서 반복문을 나누어 실행할 수 있는 조건을 떠올리게 한다. 7차시의 합성곱은 칸마다 독립이므로 병렬화할 수 있었다는 점과 비교하게 한다.">
+<div class="kicker">남은 한계</div>
+<h2>시점 사이의 의존성 때문에 병렬로 계산할 수 없다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.2"><pre style="margin-top:0px"><b>for</b> t <b>in</b> range(n):
+    h[t] = f(h[t-1], x[t])
+<i>#          ↑ 바로 앞 결과를 기다린다</i></pre><p class="mid" style="margin-top:20px">반복 사이에 의존성(loop-carried dependency)이 있으므로 프로세서가 수천 개여도 <b>n단계</b>가 필요하다</p></div><div class="col" style="flex:1"><div class="col box "><h3>학습 시간</h3><p class="small">문장이 길수록 오래 걸리고, GPU의 연산 장치가 대부분 <b>기다린다</b></p></div><div style="height:14px"></div><div class="col box "><h3>상태의 용량</h3><p class="small">문장이 길어져도 상태의 크기는 그대로다. 담을 수 있는 정보에 <b>한계</b>가 있다</p></div><div style="height:14px"></div><div class="col box accent"><h3>개선의 범위</h3><p class="small">LSTM은 망각을 줄였지만 이 두 문제는 <b>해결하지 못했다</b></p></div></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 스마트워치의 걸음 분류는 어느 형태인지 한 명에게 묻는다. 일정 구간마다 하나의 동작을 판정하면 다대일이다.">
+<div class="kicker">입출력의 형태</div>
+<h2>과제에 따라 상태를 사용하는 방식이 다르다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>형태</th><th>입력 → 출력</th><th>예</th><th>사용하는 상태</th></tr><tr><td>다대일</td><td>기록 전체 → 값 하나</td><td>이상 여부 판정, 감성 분류</td><td>마지막 상태</td></tr><tr><td>다대다 (동기)</td><td>시점마다 하나씩</td><td>실시간 이상 점수, 품사 분석</td><td>모든 상태</td></tr><tr><td>일대다</td><td>값 하나 → 순차 데이터</td><td>이미지 설명 생성</td><td>출력을 다시 입력</td></tr><tr class="hi"><td>다대다 (비동기)</td><td>문장 → 길이가 다른 문장</td><td>기계 번역</td><td><b>두 RNN을 연결</b></td></tr></table><p class="mid" style="margin-top:26px">네 번째 형태가 9차시의 출발점이다</p>
+</section>
+<section class="slide " data-notes="약 4분. α를 0으로 두면 원래 기록이고, 0.95로 두면 급강하를 늦게 따라간다. 냉해 경보용이라면 어느 값을 고를지 두 명에게 차례로 묻고 근거를 비교한다.">
+<div class="kicker">IoT 적용</div>
+<h2>상태 하나로 센서의 잡음을 제거한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.6"><svg id="em" viewBox="0 0 700 340" width="100%" role="img" aria-label="잡음이 있는 온도 기록과 지수 이동 평균"></svg></div><div class="col" style="flex:1"><label class="sl"><span>이전 상태 비율 α</span><input type="range" id="eA" min="0" max="0.95" step="0.05" value="0.8" aria-label="이전 상태 비율 α"><b id="eAV"></b></label><div class="formula" style="font-size:30px;margin-top:0px"><i>h</i> ← α<i>h</i> + (1 − α)<i>x</i></div><div id="eO" style="margin-top:6px;"></div><div class="btns" style="margin-top:14px"><button class="btn" onclick="emNew()">새 기록</button></div></div></div><div class="row" style="margin-top:14px;"><div class="col box "><h3>지수 이동 평균</h3><p class="small">가중치가 하나인 선형 RNN으로 볼 수 있다. 필요한 메모리는 <b>숫자 하나</b>다</p></div><div class="col box accent"><h3>절충</h3><p class="small">α가 크면 잡음이 줄지만 <b>실제 변화에 늦게</b> 반응한다</p></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 6차시의 KV 캐시 계산과 비교한다. 최근에는 긴 문맥을 일정한 메모리로 처리하려는 상태 공간 모델(Mamba 등)이 다시 연구되고 있다고 덧붙인다.">
+<div class="kicker">경량 기기에서의 가치</div>
+<h2>RNN은 메모리가 일정하다</h2>
+<table class="tight" style="margin-top:0px"><tr><th></th><th>RNN, LSTM</th><th>Transformer (생성 시)</th></tr><tr><td>시점마다 유지하는 정보</td><td>상태 벡터 하나 (일정)</td><td>KV 캐시 (길이에 비례)</td></tr><tr><td>새 입력 하나의 계산량</td><td>길이와 무관</td><td>길이에 비례</td></tr><tr><td>오래된 입력의 참조</td><td>상태에 남은 만큼만</td><td>직접 참조한다</td></tr><tr><td>적합한 환경</td><td>소형 기기의 연속 감시</td><td>긴 문맥의 이해와 생성</td></tr></table><div class="row" style="margin-top:26px;"><div class="col box "><h3>예</h3><p class="small">모터의 진동 감시, 손목 기기의 동작 분류, 음성 호출어 감지</p></div><div class="col box accent"><h3>판단</h3><p class="small">새로운 구조가 항상 더 적합한 것은 아니다. <b>문맥의 길이와 메모리</b>를 기준으로 선택한다</p></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 한 명씩 답하게 하고 다음 학생이 이유를 보충한다.">
+<div class="kicker">확인 문제</div>
+<h2>배운 내용을 적용해 보자</h2>
+<table class="qa" style="margin-top:0px"><tr><th>문제</th><th>풀이 (클릭하면 보인다)</th></tr><tr><td><b>1.</b> h<sub>새</sub> = 0.9 h + x에서 첫 입력은 10단계 뒤 얼마나 남는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">0.9<sup>10</sup> ≈ <b>0.35배</b></span></td></tr><tr><td><b>2.</b> LSTM에서 f = 1, i = 0이면 셀 상태는 어떻게 되는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">c<sub>t</sub> = c<sub>t−1</sub>이므로 <b>그대로 보존</b>된다</span></td></tr><tr><td><b>3.</b> GPU를 두 배로 늘리면 RNN이 한 문장을 읽는 시간도 절반이 되는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">아니다. 시점 사이의 <b>의존성</b> 때문에 단계 수 n은 줄지 않는다</span></td></tr></table>
+</section>
+<section class="slide" data-notes="약 1분."><div class="center"><div class="kicker">8차시 정리</div><div class="big-q" style="font-size:46px">RNN은 과거를 <span class="hl">고정된 크기의 상태</span>에 요약하지만,<br><span class="hl">먼 정보를 잃고 병렬화할 수 없다</span></div><p class="sub" style="margin-top:32px">요약을 거치지 않고 과거를 직접 참조할 수 있다면 어떻게 되는가? → 9차시</p></div></section>
+
+</div></div>
+<script src="../../assets/deck.js?v=1"></script>
+<script>
+(function(){const X=['냉해','경보를','즉시','보내라'];const f=k=>{let h='<svg viewBox="0 0 1130 270" width="100%"><defs><marker id="u8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8772e"/></marker></defs>';X.forEach((w,i)=>{const x=150+i*270,on=i<=k,c=on?'#e8772e':'#c3cad6';h+='<rect x="'+(x-62)+'" y="80" width="124" height="70" rx="12" fill="'+(i===k?'#e8772e':on?'#fdf0e6':'#f6f7f9')+'" stroke="'+c+'" stroke-width="2.5"/><text x="'+x+'" y="124" text-anchor="middle" font-size="25" font-weight="800" fill="'+(i===k?'#fff':'#1b2333')+'">W, U</text><text x="'+x+'" y="244" text-anchor="middle" font-size="25" font-weight="700" fill="'+(on?'#1b2333':'#9aa3b2')+'">'+w+'</text>';if(on)h+='<path d="M'+x+' 214V156" stroke="#e8772e" stroke-width="4" marker-end="url(#u8a)"/>'+(i<3?'<path d="M'+(x+64)+' 115H'+(x+204)+'" stroke="#e8772e" stroke-width="5" marker-end="url(#u8a)"/>':'')+'<text x="'+(x+134)+'" y="96" text-anchor="middle" font-size="22" font-weight="700" fill="#e8772e">'+(i<3?'h'+'₁₂₃'[i]:'')+'</text>';});return h+'<text x="1060" y="122" font-size="25" font-weight="800" fill="'+(k===3?'#e8772e':'#c3cad6')+'">→ h₄</text></svg>';};
+ const T=['첫 단어와 초기 상태 0으로 h₁을 만든다.','<b>같은 가중치</b>로 h₁과 둘째 단어에서 h₂를 만든다.','h₂에는 앞의 두 단어가 함께 요약되어 있다.','마지막 상태 h₄가 문장 전체의 요약이다. 펼친 모양은 <b>가중치를 공유하는 4층 신경망</b>과 같다.'];player('un',T.map((t,i)=>[f(i),t]),{h:270,ms:1500});})();
+on(['dW'],()=>{const w=+$('dW').value,X=t=>60+t*29,Y=v=>310-Math.min(v,2)*140;$('dWV').textContent=w.toFixed(2);let p='',c='';for(let t=0;t<=20;t++){const v=w**t;if(v<=2.05){p+=(p?'L':'M')+X(t)+' '+Y(v);c+='<circle cx="'+X(t)+'" cy="'+Y(v)+'" r="6" fill="#e8772e"/>';}}
+ $('dc').innerHTML='<g stroke="#9aa3b2" stroke-width="2"><line x1="60" y1="310" x2="660" y2="310"/><line x1="60" y1="310" x2="60" y2="20"/></g><line x1="60" y1="170" x2="660" y2="170" stroke="#9aa3b2" stroke-dasharray="6 6"/><text x="48" y="177" text-anchor="end" font-size="19" fill="#5b6577">1</text><text x="48" y="37" text-anchor="end" font-size="19" fill="#5b6577">2</text><path d="'+p+'" fill="none" stroke="#e8772e" stroke-width="4"/>'+c+[0,5,10,15,20].map(t=>'<text x="'+X(t)+'" y="338" text-anchor="middle" font-size="18" fill="#5b6577">'+t+'단계</text>').join('');
+ $('dO').innerHTML=tbl(['단계','남은 크기'],[5,10,20].map(t=>{const v=w**t;return [t+'단계 뒤',v>=1.001?v.toFixed(1)+'배':v<.0001?'0.01% 미만':(v*100).toFixed(v<.01?2:1)+'%'];}));});
+let LN;function lsNew(){LN=Array.from({length:25},()=>(RND()-.5)*.5);drawLS();}
+function drawLS(){const f=+$('lF').value,X=t=>50+t*25,Y=v=>190-v*125;$('lFV').textContent=f.toFixed(2);let c=1,h=1,a='M'+X(0)+' '+Y(1),b=a,n='';for(let t=1;t<25;t++){c=f*c;h=.7*h+.3*LN[t]*1.5;a+='L'+X(t)+' '+Y(c);b+='L'+X(t)+' '+Y(h);n+='<rect x="'+(X(t)-5)+'" y="'+Math.min(Y(0),Y(LN[t]))+'" width="10" height="'+Math.abs(LN[t]*125)+'" fill="#d5dae2"/>';}
+ $('ls').innerHTML='<line x1="50" y1="190" x2="660" y2="190" stroke="#9aa3b2" stroke-width="2"/>'+n+'<rect x="45" y="'+Y(1)+'" width="10" height="125" fill="#1b2333"/><path d="'+b+'" fill="none" stroke="#2f6fde" stroke-width="4"/><path d="'+a+'" fill="none" stroke="#1f9d6b" stroke-width="5"/><text x="75" y="40" font-size="20" font-weight="700" fill="#1b2333">중요한 신호 1</text><g font-size="19" font-weight="700"><rect x="60" y="306" width="18" height="6" fill="#1f9d6b"/><text x="86" y="316" fill="#1f9d6b">LSTM의 셀 상태</text><rect x="250" y="306" width="18" height="6" fill="#2f6fde"/><text x="276" y="316" fill="#2f6fde">기본 RNN의 상태</text><rect x="450" y="300" width="18" height="14" fill="#d5dae2"/><text x="476" y="316" fill="#5b6577">잡음 입력</text></g>';
+ $('lO').innerHTML='<div class="box"><p class="small">24단계 뒤 LSTM에 남은 신호</p><p class="stat" style="color:var(--green)">'+(c*100).toFixed(0)+'%</p><p class="small">기본 RNN (비율 0.7): '+(.7**24*100).toFixed(2)+'%</p></div>';}
+lsNew();$('lF').addEventListener('input',drawLS);
+let EM;function emNew(){EM=Array.from({length:60},(_,t)=>(t<34?8-t*.03:t<42?7-(t-33)*1.1:-1.8)+(RND()-.5)*3.4);drawE();}
+function drawE(){const a=+$('eA').value,X=t=>50+t*10.8,Y=v=>220-v*17;$('eAV').textContent=a.toFixed(2);let h=EM[0],p='M'+X(0)+' '+Y(h),first=null,c='';EM.forEach((x,t)=>{if(t){h=a*h+(1-a)*x;p+='L'+X(t)+' '+Y(h);}if(first===null&&h<0&&t>20)first=t;c+='<circle cx="'+X(t)+'" cy="'+Y(x)+'" r="4" fill="#9db4d8"/>';});
+ $('em').innerHTML='<line x1="50" y1="220" x2="695" y2="220" stroke="#d64545" stroke-width="2" stroke-dasharray="7 6"/><text x="690" y="212" text-anchor="end" font-size="18" fill="#d64545">0℃</text>'+c+'<path d="'+p+'" fill="none" stroke="#e8772e" stroke-width="5"/>'+(first!==null?'<line x1="'+X(first)+'" y1="40" x2="'+X(first)+'" y2="290" stroke="#1b2333" stroke-width="2"/><text x="'+(X(first)+(first>48?-8:8))+'" y="56" text-anchor="'+(first>48?'end':'start')+'" font-size="19" font-weight="700" fill="#1b2333">경보</text>':'')+'<text x="50" y="325" font-size="18" fill="#5b6577">점 = 측정값, 선 = 상태 h (1분 간격, 60분)</text>';
+ $('eO').innerHTML='<p class="small">실제 온도가 0℃를 지난 시각: 약 40분<br>상태가 0℃ 아래로 내려간 시각: <b>'+(first===null?'없음':first+'분')+'</b></p>';}
+emNew();$('eA').addEventListener('input',drawE);
+</script>
+</body>
+</html>

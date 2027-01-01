@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1차시 토큰화 · ChatGPT 분해하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../assets/deck.css?v=1">
+</head>
+<body data-foot="ChatGPT 분해하기 · 1차시 토큰화" data-next="../../day1/2/">
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+<section class="slide title" data-notes="약 1분. 인사하고 나흘 동안 열두 차시로 진행한다고 안내한다. 1/14 목요일은 수업과 같은 시간에 기말고사를 본다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 1일차 1교시 · 45분</div><h1><small>1차시</small>토큰화</h1><p style="margin-top:26px;font-size:30px">문장은 어떻게 정수열로 변환되는가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 8일 (금)</p></div></section>
+<section class="slide " data-notes="약 1분. 열두 차시 가운데 현재 위치를 확인한다. 회색은 이미 다룬 차시다.">
+<div class="kicker">1일차의 질문</div>
+<h2>질문을 입력하면 ChatGPT는 어떻게 답을 생성하는가?</h2>
+<div class="map"><div class="md cur"><b>1일차</b><small>1/8 금</small></div><div class="mc cur"><small>1차시</small><b>토큰화</b></div><div class="mc"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc"><small>3차시</small><b>확률분포와 생성</b></div><div class="md"><b>2일차</b><small>1/11 월</small></div><div class="mc"><small>4차시</small><b>Attention</b></div><div class="mc"><small>5차시</small><b>Transformer 블록</b></div><div class="mc"><small>6차시</small><b>규모와 추론 비용</b></div><div class="md"><b>3일차</b><small>1/12 화</small></div><div class="mc"><small>7차시</small><b>합성곱 신경망(CNN)</b></div><div class="mc"><small>8차시</small><b>순환 신경망(RNN)</b></div><div class="mc"><small>9차시</small><b>Attention으로의 전환과 ViT</b></div><div class="md"><b>4일차</b><small>1/13 수</small></div><div class="mc"><small>10차시</small><b>신경망과 손실함수</b></div><div class="mc"><small>11차시</small><b>경사하강법과 역전파</b></div><div class="mc"><small>12차시</small><b>대규모 학습과 시스템 적용</b></div></div>
+</section>
+<section class="slide " data-notes="약 1분. 아래 줄은 이번 차시의 진행 순서다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
+<div class="kicker">학습 목표</div>
+<h2>이번 차시를 마치면 할 수 있어야 하는 일</h2>
+<ol class="goals"><li>문자, 바이트, 토큰을 구분하고 서로의 관계를 설명한다</li><li>BPE 알고리즘으로 어휘를 학습하고 문장을 인코딩하는 과정을 따라간다</li><li>토큰 수가 비용과 모델의 약점에 미치는 영향을 판단한다</li></ol><div class="parts"><span>문자 표현</span><span>분할 단위</span><span>BPE 학습</span><span>인코딩 예시</span><span>부작용</span><span>IoT 적용</span></div>
+</section>
+<section class="slide " data-notes="약 2분. ChatGPT에 질문을 입력하면 어떤 일이 일어나는지 두 명에게 먼저 묻고, 답을 칠판에 남긴다. 12차시에서 다시 비교한다.">
+<div class="kicker">전체 구조</div>
+<h2>답은 다섯 단계를 반복해 한 토큰씩 생성된다</h2>
+<div class="flow" style="margin-top:0px"><div class="step on"><b>① 토큰화</b><span>문장을 정수열로<br>변환한다</span></div><div class="arrow">→</div><div class="step"><b>② 임베딩</b><span>정수를 벡터로<br>변환한다</span></div><div class="arrow">→</div><div class="step"><b>③ Transformer</b><span>문맥을 반영해<br>점수를 계산한다</span></div><div class="arrow">→</div><div class="step"><b>④ 확률분포</b><span>점수를 확률로<br>변환한다</span></div><div class="arrow">→</div><div class="step"><b>⑤ 선택</b><span>토큰 하나를 골라<br>입력 끝에 붙인다</span></div></div><div class="row" style="margin-top:30px;"><div class="col box accent"><h3>1일차</h3><p class="small">①, ②, ④, ⑤: 모델의 <b>입력과 출력</b>을 분석한다</p></div><div class="col box "><h3>2일차</h3><p class="small">③: 모델의 <b>내부 구조</b>를 분석한다</p></div><div class="col box "><h3>3·4일차</h3><p class="small">그 구조가 나온 <b>배경</b>과 값을 정하는 <b>학습</b>을 분석한다</p></div></div><p class="small" style="margin-top:22px">⑤에서 고른 토큰을 붙인 뒤 ①로 돌아가지 않고, 늘어난 정수열로 ②부터 반복한다</p>
+</section>
+<section class="slide " data-notes="약 3분. 입력란에 학생이 부르는 글자를 넣어 바이트가 어떻게 달라지는지 본다. 이모지는 4바이트 이상이다. 그렇다면 이 번호를 모델에 그대로 넣으면 되지 않는가를 한 명에게 묻고 다음 장으로 간다.">
+<div class="kicker">문자의 표현</div>
+<h2>컴퓨터는 글자를 이미 숫자로 저장하고 있다</h2>
+<input type="text" id="u8" value="제주 Jeju" maxlength="12" aria-label="변환할 글자"><div id="u8o" style="margin-top:18px;"></div><p class="small" style="margin-top:22px"><b>유니코드</b>는 글자마다 번호(코드 포인트)를 정하고, <b>UTF-8</b>은 그 번호를 1~4개의 바이트로 저장한다. 영문자는 1바이트, 한글은 3바이트다</p>
+</section>
+<section class="slide " data-notes="약 3분. 현대 한글 음절은 11,172자다. 어휘 크기와 정수열 길이가 서로 반대로 움직인다는 점을 한 명에게 설명하게 한다. 정수열 길이가 계산량을 좌우한다는 사실은 6차시에서 다룬다.">
+<div class="kicker">단위의 선택</div>
+<h2>무엇을 하나의 단위로 삼을 것인가?</h2>
+<table class="tight" style="margin-top:0px"><tr><th>단위</th><th>"제주도를"의 분할</th><th>어휘 크기</th><th>문제</th></tr><tr><td>바이트</td><td>EC A0 9C … (12개)</td><td>256</td><td>정수열이 지나치게 길고, 조각 하나에 의미가 없다</td></tr><tr><td>글자</td><td>제 / 주 / 도 / 를</td><td>한글만 11,172</td><td>정수열이 길고, 의미를 담기 어렵다</td></tr><tr><td>단어</td><td>제주도를</td><td>사실상 무한</td><td>제주도는, 제주도에서…를 모두 등록해야 하고, 새 단어를 처리하지 못한다</td></tr><tr class="hi"><td><b>서브워드</b></td><td>제주 / 도를</td><td><b>설계자가 정한다</b></td><td>분할 기준을 정하는 알고리즘이 필요하다</td></tr></table><p class="mid" style="margin-top:22px">어휘(vocabulary)가 커지면 정수열은 짧아지고, 어휘가 작아지면 정수열은 길어진다. 서브워드는 둘 사이의 <b>절충점</b>이다</p>
+</section>
+<section class="slide " data-notes="약 2분. ①은 바이트에서 출발하므로 보장된다. 최악의 경우에도 바이트 256개로 표현할 수 있다. ③은 정지 조건, ④는 병합 기준으로 이어진다. BERT의 WordPiece, SentencePiece의 Unigram도 같은 목적의 방법이다.">
+<div class="kicker">요구 조건</div>
+<h2>토크나이저가 만족해야 할 네 가지 조건</h2>
+<div class="row wrap" style="margin-top:0px"><div class="box"><h3>① 완전성</h3><p class="small">학습할 때 보지 못한 단어, 이모지, 다른 언어도 <b>반드시</b> 변환할 수 있어야 한다</p></div><div class="box"><h3>② 가역성</h3><p class="small">토큰을 이어 붙이면 공백까지 원문과 <b>정확히 같아야</b> 한다</p></div><div class="box"><h3>③ 고정된 어휘 크기</h3><p class="small">모델의 입력과 출력 크기가 정해지므로 어휘 크기 |V|를 <b>미리</b> 정한다</p></div><div class="box"><h3>④ 압축 효율</h3><p class="small">자주 나오는 문자열일수록 <b>적은 토큰</b>으로 표현한다</p></div></div><div class="box accent" style="margin-top:22px"><p class="mid">GPT 계열은 네 조건을 만족하는 방법으로 <b>BPE(Byte Pair Encoding)</b>를 사용한다</p></div>
+</section>
+<section class="slide " data-notes="약 5분. 병합할 때마다 한 명에게 다음 쌍을 예측하게 한다. e+s 9회, es+t 9회, l+o 7회, lo+w 7회 순이다. 빈도가 같으면 먼저 나온 쌍을 고른다. 예제는 BPE를 언어 처리에 도입한 Sennrich 등(2016)의 논문에서 가져왔다.">
+<div class="kicker">BPE ① 어휘 학습</div>
+<h2>가장 자주 이웃하는 쌍을 반복해서 병합한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.25"><div class="gcap">말뭉치의 단어와 빈도</div><div id="bT" style="margin-top:0px;"></div></div><div class="col" style="flex:1"><div class="gcap">이웃한 쌍의 빈도 (상위 4개)</div><div id="bP" style="margin-top:0px;"></div><div class="btns" style="margin-top:14px"><button class="btn" onclick="bpeStep()">한 번 병합</button><button class="btn ghost" onclick="bpeReset()">처음으로</button></div><p class="small" style="margin-top:14px">추가된 토큰: <b id="bV"></b></p></div></div><p class="mid" style="margin-top:22px">병합한 순서가 곧 <b>병합 순위</b>다. 순위가 앞설수록 자주 나온 쌍이며, 이 순위표가 학습의 결과물이다</p>
+</section>
+<section class="slide " data-notes="약 3분. 코드는 한국어를 섞은 의사코드다. 자료구조 수업과 연결해, 가장 빈도가 큰 쌍을 빠르게 찾으려면 어떤 자료구조가 필요한지 한 명에게 묻는다. 답: 우선순위 큐(힙). 어휘 학습은 모델 학습 전에 한 번만 수행한다.">
+<div class="kicker">BPE ① 어휘 학습</div>
+<h2>알고리즘으로 정리하면</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.35"><pre style="margin-top:0px">vocab = [모든 바이트 256개]
+words = 말뭉치를 바이트열로 나눈 것
+<b>while</b> len(vocab) &lt; V:        <i># V: 목표 어휘 크기</i>
+    pairs = 이웃한 쌍의 빈도를 센다(words)
+    a, b  = 빈도가 가장 큰 쌍(pairs)
+    vocab.append(a + b)      <i># 새 토큰 등록</i>
+    words = words의 (a, b)를 a+b로 바꾼다</pre></div><div class="col" style="flex:1"><div class="col box "><h3>반복 횟수</h3><p class="small">V − 256번. GPT-4o의 어휘는 약 20만 개이므로 <b>약 20만 번</b> 병합한다</p></div><div style="height:16px"></div><div class="col box "><h3>비용</h3><p class="small">매번 전체를 다시 세면 O(V × 말뭉치 길이)다. 실제 구현은 <b>바뀐 쌍만 갱신</b>한다</p></div></div></div><div class="box accent" style="margin-top:22px"><p class="mid">매 단계에서 가장 이득이 큰 쌍을 고르고 되돌리지 않는 <b>탐욕 알고리즘(greedy algorithm)</b>이다</p></div>
+</section>
+<section class="slide " data-notes="약 3분. 학습과 적용을 구분하게 한다. 학습에서는 빈도를 세고, 적용에서는 빈도를 세지 않고 순위만 찾는다. 결정적 함수라는 점은 3차시에서 답이 달라지는 원인을 찾을 때 다시 쓴다.">
+<div class="kicker">BPE ② 인코딩</div>
+<h2>새 문장에는 학습한 순위를 그대로 적용한다</h2>
+<div class="flow" style="margin-top:0px"><div class="step"><b>1. 사전 분할</b><span>공백, 숫자, 문장 부호를<br>기준으로 나눈다</span></div><div class="arrow">→</div><div class="step"><b>2. 바이트 변환</b><span>덩어리마다 UTF-8<br>바이트로 바꾼다</span></div><div class="arrow">→</div><div class="step on"><b>3. 병합</b><span>순위가 가장 앞선 쌍부터<br>합친다</span></div><div class="arrow">→</div><div class="step"><b>4. 번호 부여</b><span>남은 조각의 번호를<br>어휘에서 찾는다</span></div></div><div class="row" style="margin-top:24px;"><div class="col" style="flex:1.2"><pre style="margin-top:0px"><b>def</b> encode(chunk):
+    t = list(bytes(chunk))
+    <b>while</b> 병합할 수 있는 쌍이 있다:
+        i = 순위가 가장 앞선 쌍의 위치
+        t[i:i+2] = [t[i] + t[i+1]]
+    <b>return</b> [번호[x] <b>for</b> x <b>in</b> t]</pre></div><div class="col" style="flex:1"><div class="col box "><h3>공백</h3><p class="small">단어 사이의 공백은 <b>뒤 단어의 앞</b>에 붙인다. 여기서는 ␣로 표시한다</p></div><div style="height:12px"></div><div class="col box accent"><h3>결정적 함수</h3><p class="small">같은 입력은 <b>언제나 같은 정수열</b>이 된다. 무작위 요소가 없다</p></div></div></div>
+</section>
+<section class="slide " data-notes="약 4분. GPT-4o의 토크나이저 o200k_base로 계산한 실제 값이다. 먼저 어느 단어가 둘로 나뉠지 한 명에게 묻는다. 단계를 넘기며 순위가 작은 쌍부터 합쳐지는지 확인한다. Jeju는 학습 말뭉치에서 드물어 한 토큰으로 병합되지 못했다.">
+<div class="kicker">영문 예시</div>
+<h2>"I love Jeju Island." → 여섯 개의 토큰</h2>
+<div class="chips"><span class="chip c0"><b>I</b><small>40</small></span><span class="chip c1"><b><u>␣</u>love</b><small>3047</small></span><span class="chip c2"><b><u>␣</u>Je</b><small>4678</small></span><span class="chip c3"><b>ju</b><small>4734</small></span><span class="chip c4"><b><u>␣</u>Island</b><small>14226</small></span><span class="chip c0"><b>.</b><small>13</small></span></div><div class="row" style="margin-top:26px;"><div class="col" style="flex:1"><div class="gcap">␣love의 병합</div><div class="player" id="e1" style="margin-top:0px"></div></div><div class="col" style="flex:1"><div class="gcap">␣Jeju의 병합</div><div class="player" id="e2" style="margin-top:0px"></div></div></div>
+</section>
+<section class="slide " data-notes="약 5분. 국어 문법으로는 어떻게 나눌지 먼저 묻는다. 도를은 정도를, 속도를, 온도를에서도 반복되므로 먼저 합쳐졌다고 해석할 수 있다. 한글 한 글자를 복원하는 데에도 두 번의 병합이 필요하다는 점을 영문과 비교한다.">
+<div class="kicker">한글 예시</div>
+<h2>"나는 제주도를 사랑한다." → 여섯 개의 토큰</h2>
+<div class="chips"><span class="chip c0"><b>나는</b><small>102052</small></span><span class="chip c1"><b><u>␣</u>제주</b><small>197150</small></span><span class="chip c2"><b>도를</b><small>123067</small></span><span class="chip c3"><b><u>␣</u>사랑</b><small>90897</small></span><span class="chip c4"><b>한다</b><small>29423</small></span><span class="chip c0"><b>.</b><small>13</small></span></div><div style="height:24px"></div><div class="gcap">␣제주도를의 병합: 13바이트에서 시작해 열한 번 병합한다</div><div class="player" id="k1" style="margin-top:0px"></div><p class="mid" style="margin-top:18px">"제주도 + 를"이 아니라 <b>"제주 + 도를"</b>로 나뉜다. BPE의 기준은 형태소가 아니라 <b>빈도</b>다</p>
+</section>
+<section class="slide " data-notes="약 2분. cl100k_base와 o200k_base로 직접 계산한 값이다. 어휘 크기를 두 배로 늘린 효과가 영어가 아니라 한국어에서 나타난 이유를 한 명에게 설명하게 한다.">
+<div class="kicker">어휘에 따른 차이</div>
+<h2>같은 문장도 어휘에 따라 길이가 달라진다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>문장</th><th class="num">글자</th><th class="num">바이트</th><th class="num">GPT-4 (어휘 약 10만)</th><th class="num">GPT-4o (어휘 약 20만)</th></tr><tr><td>I love Jeju Island.</td><td class="num">19</td><td class="num">19</td><td class="num">6</td><td class="num">6</td></tr><tr class="hi"><td>나는 제주도를 사랑한다.</td><td class="num">13</td><td class="num">33</td><td class="num"><b>11</b></td><td class="num"><b>6</b></td></tr><tr><td>감귤 하우스의 온도를 알려 줘.</td><td class="num">17</td><td class="num">41</td><td class="num">19</td><td class="num">13</td></tr><tr><td>12345 + 67890</td><td class="num">13</td><td class="num">13</td><td class="num">6</td><td class="num">6</td></tr></table><div class="row" style="margin-top:24px;"><div class="col box "><h3>왜 한국어에서 차이가 큰가</h3><p class="small">제주(␣제주)의 순위는 <b>197,150</b>으로 어휘의 거의 끝이다. 어휘가 10만 개인 모델에는 등록되지 못했다</p></div><div class="col box accent"><h3>토큰 수가 중요한 이유</h3><p class="small">요금과 처리 시간은 토큰 수에 비례하고, 한 번에 입력할 수 있는 길이(context window)도 토큰으로 센다</p></div></div>
+</section>
+<section class="slide " data-notes="약 2분. ChatGPT가 질문과 답을 구별하는 방법이다. 화면의 표기는 공개된 형식의 예이며 제품마다 다르다. 사용자 입력이 특수 토큰으로 해석되면 지시를 위조할 수 있다는 점에서 SQL 주입과 닮았다.">
+<div class="kicker">특수 토큰</div>
+<h2>글이 아닌 정보도 토큰으로 전달한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.2"><div class="gcap">대화는 하나의 긴 정수열로 변환된다 (형식의 예)</div><pre style="margin-top:0px">&lt;|im_start|&gt;system
+너는 온실 관리 도우미다.&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+지금 온도를 알려 줘.&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant</pre><p class="small" style="margin-top:22px">모델은 마지막 줄 다음에 올 토큰을 이어서 생성한다</p></div><div class="col" style="flex:1"><div class="col box "><h3>문서의 끝</h3><p class="small">문서의 경계를 알린다. 이 토큰이 선택되면 생성을 멈춘다</p></div><div style="height:12px"></div><div class="col box "><h3>역할 구분</h3><p class="small">누가 한 말인지 표시한다</p></div><div style="height:12px"></div><div class="col box accent"><h3>보안</h3><p class="small">사용자가 입력한 글자는 특수 토큰으로 <b>해석하지 않아야</b> 한다</p></div></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 최신 모델은 풀이 과정을 길게 쓰거나 도구를 호출해 이 약점을 보완한다. 약점의 원인이 모델의 추론 이전 단계, 곧 표현 방식에 있다는 점을 강조한다.">
+<div class="kicker">토큰화의 부작용</div>
+<h2>모델은 글자와 자릿수를 직접 관찰하지 못한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col box"><h3>철자</h3><div class="chips"><span class="chip c0"><b>st</b><small>302</small></span><span class="chip c1"><b>raw</b><small>1618</small></span><span class="chip c2"><b>berry</b><small>19772</small></span></div><p class="small" style="margin-top:14px">모델의 입력은 글자 10개가 아니라 <b>정수 3개</b>다. r의 개수는 입력에 드러나지 않는다</p></div><div class="col box"><h3>자릿수</h3><div class="chips"><span class="chip c0"><b>123</b><small>7633</small></span><span class="chip c1"><b>45</b><small>2548</small></span><span class="chip c2"><b><u>␣</u>+</b><small>659</small></span><span class="chip c3"><b><u>␣</u></b><small>220</small></span><span class="chip c4"><b>678</b><small>30833</small></span><span class="chip c0"><b>90</b><small>2744</small></span></div><p class="small" style="margin-top:14px">세 자리씩 앞에서부터 나누므로 123|45와 678|90은 <b>자릿값이 어긋난다</b></p></div></div><div class="box accent" style="margin-top:28px"><p class="mid">정확한 계산과 문자열 처리는 모델에 맡기지 않고 <b>코드 실행 도구</b>로 처리하는 편이 안전하다</p></div>
+</section>
+<section class="slide " data-notes="약 3분. 토큰 수는 o200k_base로 계산했다. CSV는 열 이름을 따로 알려 줘야 하므로 첫 줄이 추가된다. 압축률이 높을수록 사람이 읽기 어렵다는 반대쪽 비용을 한 명에게 묻는다.">
+<div class="kicker">IoT 적용</div>
+<h2>같은 센서 기록도 표현 형식에 따라 비용이 다르다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>형식</th><th>내용</th><th class="num">토큰 수</th></tr><tr><td>JSON</td><td><span class="mono" style="font-size:17px">{"time":"2027-01-08T05:00:00","sensor":"greenhouse_1",<br>"temperature":-1.2,"humidity":81}</span></td><td class="num">34</td></tr><tr><td>문장</td><td>1번 하우스는 새벽 5시에 기온이 영하 1.2도, 습도가 81%였다.</td><td class="num">30</td></tr><tr class="hi"><td>CSV</td><td><span class="mono" style="font-size:19px">05:00,1,-1.2,81</span></td><td class="num"><b>11</b></td></tr></table><div class="row" style="margin-top:26px;"><div class="col box "><h3>하루치 기록</h3><p class="small">1분에 한 번 기록하면 하루 1,440줄이다. JSON이면 약 <b>48,960 토큰</b>, CSV면 약 <b>15,840 토큰</b>이 된다</p></div><div class="col box accent"><h3>설계 원칙</h3><p class="small">반복되는 필드 이름은 <b>첫 줄에 한 번만</b> 쓰고, 필요한 정밀도까지만 남긴다</p></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 문제마다 30초를 준 뒤 한 명씩 답하게 하고, 다음 학생에게 이유를 묻는다.">
+<div class="kicker">확인 문제</div>
+<h2>배운 내용을 적용해 보자</h2>
+<table class="qa" style="margin-top:0px"><tr><th>문제</th><th>풀이 (클릭하면 보인다)</th></tr><tr><td><b>1.</b> "귤 3개"는 UTF-8로 몇 바이트인가?</td><td><span class="reveal" onclick="this.classList.add('shown')">귤 3 + 공백 1 + 숫자 1 + 개 3 = <b>8바이트</b></span></td></tr><tr><td><b>2.</b> 말뭉치가 ab, ab, abc, bc일 때 첫 번째로 병합되는 쌍은? 병합 뒤 b+c의 빈도는?</td><td><span class="reveal" onclick="this.classList.add('shown')">a+b가 3회로 가장 많다. 병합하면 abc가 ab|c가 되므로 b+c는 2회에서 <b>1회</b>로 줄어든다</span></td></tr><tr><td><b>3.</b> 같은 질문에 다른 답이 나오는 현상의 원인은 토큰화에 있는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">아니다. 토큰화는 <b>결정적</b>이다. 원인은 뒤쪽 단계에 있으며 3차시에서 확인한다</span></td></tr></table>
+</section>
+<section class="slide" data-notes="약 1분. 질문을 던지고 마친다."><div class="center"><div class="kicker">1차시 정리</div><div class="big-q" style="font-size:48px">토큰화는 문장을 <span class="hl">빈도에 따라 정한<br>서브워드의 정수열</span>로 바꾸는 결정적 함수다</div><p class="sub" style="margin-top:32px">그러나 정수 197150 자체에는 의미가 없다. 의미는 어떻게 표현하는가? → 2차시</p></div></section>
+
+</div></div>
+<script src="../../assets/deck.js?v=1"></script>
+<script>
+on(['u8'],()=>{const t=[...$('u8').value],e=new TextEncoder();let n=0;
+  $('u8o').innerHTML='<div class="chips">'+t.map((c,i)=>{const b=[...e.encode(c)];n+=b.length;return '<span class="chip c'+(i%5)+'"><b>'+(c===' '?'␣':c.replace('<','&lt;'))+'</b><small>U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+'</small><small style="color:#1b2333">'+b.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' ')+'</small></span>';}).join('')+'</div><p class="mid" style="margin-top:20px">글자 <b>'+t.length+'</b>개 · 바이트 <b>'+n+'</b>개</p>';});
+const BW=[['low',5],['lower',2],['newest',6],['widest',3]];let bw,bv;
+function bpePairs(){const m=new Map();bw.forEach(([t,n])=>{for(let i=0;i<t.length-1;i++){const k=t[i]+' '+t[i+1];m.set(k,(m.get(k)||0)+n);}});return [...m].sort((a,b)=>b[1]-a[1]);}
+function drawBpe(){const p=bpePairs();
+  $('bT').innerHTML='<table class="tight">'+bw.map(([t,n])=>'<tr><td><div class="chips">'+t.map(x=>'<span class="chip '+(x.length>1?'c0':'by')+'"><b>'+x+'</b></span>').join('')+'</div></td><td class="num">'+n+'회</td></tr>').join('')+'</table>';
+  $('bP').innerHTML='<table class="tight">'+p.slice(0,4).map((x,i)=>'<tr'+(i?'':' class="hi"')+'><td class="mono"><b>'+x[0].replace(' ',' + ')+'</b></td><td class="num">'+x[1]+'회</td></tr>').join('')+'</table>';
+  $('bV').textContent=bv.length?bv.join(', '):'없음';}
+function bpeStep(){const p=bpePairs();if(!p.length||p[0][1]<2)return;const [a,b]=p[0][0].split(' ');bw=bw.map(([t,n])=>{const r=[];for(let i=0;i<t.length;i++){if(t[i]===a&&t[i+1]===b){r.push(a+b);i++;}else r.push(t[i]);}return [r,n];});bv.push(a+b);drawBpe();}
+function bpeReset(){bw=BW.map(([w,n])=>[[...w],n]);bv=[];drawBpe();}bpeReset();
+player('e1',[["<div class=\"chips\"><span class=\"chip c0\"><b>␣</b></span><span class=\"chip c1\"><b>l</b></span><span class=\"chip c2\"><b>o</b></span><span class=\"chip c3\"><b>v</b></span><span class=\"chip c4\"><b>e</b></span></div>", "시작: 영문자는 한 글자가 한 바이트다."], ["<div class=\"chips\"><span class=\"chip c0 new\"><b>␣l</b></span><span class=\"chip c1\"><b>o</b></span><span class=\"chip c2\"><b>v</b></span><span class=\"chip c3\"><b>e</b></span></div>", "순위 <b>305</b>: ␣ + l → <b>␣l</b>"], ["<div class=\"chips\"><span class=\"chip c0\"><b>␣l</b></span><span class=\"chip c1 new\"><b>ov</b></span><span class=\"chip c2\"><b>e</b></span></div>", "순위 <b>569</b>: o + v → <b>ov</b>"], ["<div class=\"chips\"><span class=\"chip c0\"><b>␣l</b></span><span class=\"chip c1 new\"><b>ove</b></span></div>", "순위 <b>1,048</b>: ov + e → <b>ove</b>"], ["<div class=\"chips\"><span class=\"chip c0 new\"><b>␣love</b></span></div>", "순위 <b>3,047</b>: ␣l + ove → <b>␣love</b> · 토큰 하나로 끝난다."]],{h:54,all:1});player('e2',[["<div class=\"chips\"><span class=\"chip c0\"><b>␣</b></span><span class=\"chip c1\"><b>J</b></span><span class=\"chip c2\"><b>e</b></span><span class=\"chip c3\"><b>j</b></span><span class=\"chip c4\"><b>u</b></span></div>", "시작: 영문자는 한 글자가 한 바이트다."], ["<div class=\"chips\"><span class=\"chip c0 new\"><b>␣J</b></span><span class=\"chip c1\"><b>e</b></span><span class=\"chip c2\"><b>j</b></span><span class=\"chip c3\"><b>u</b></span></div>", "순위 <b>643</b>: ␣ + J → <b>␣J</b>"], ["<div class=\"chips\"><span class=\"chip c0 new\"><b>␣Je</b></span><span class=\"chip c1\"><b>j</b></span><span class=\"chip c2\"><b>u</b></span></div>", "순위 <b>4,678</b>: ␣J + e → <b>␣Je</b>"], ["<div class=\"chips\"><span class=\"chip c0\"><b>␣Je</b></span><span class=\"chip c1 new\"><b>ju</b></span></div>", "순위 <b>4,734</b>: j + u → <b>ju</b> · ␣Je + ju는 어휘에 없으므로 토큰 두 개로 끝난다."]],{h:54,all:1});player('k1',[["<div class=\"chips\"><span class=\"chip c0\"><b>␣</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A3</b></span><span class=\"chip by\"><b>BC</b></span><span class=\"chip by\"><b>EB</b></span><span class=\"chip by\"><b>8F</b></span><span class=\"chip by\"><b>84</b></span><span class=\"chip by\"><b>EB</b></span><span class=\"chip by\"><b>A5</b></span><span class=\"chip by\"><b>BC</b></span></div>", "시작: 사전 분할한 덩어리를 바이트로 나열한다. 이웃한 쌍 가운데 병합 규칙에 있는 것을 찾는다."], ["<div class=\"chips\"><span class=\"chip new by\"><b>20 EC</b></span><span class=\"chip by\"><b>A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A3</b></span><span class=\"chip by\"><b>BC</b></span><span class=\"chip by\"><b>EB</b></span><span class=\"chip by\"><b>8F</b></span><span class=\"chip by\"><b>84</b></span><span class=\"chip by\"><b>EB</b></span><span class=\"chip by\"><b>A5</b></span><span class=\"chip by\"><b>BC</b></span></div>", "순위 <b>804</b>: ␣ + EC → <b>20 EC</b>"], ["<div class=\"chips\"><span class=\"chip by\"><b>20 EC</b></span><span class=\"chip by\"><b>A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A3</b></span><span class=\"chip by\"><b>BC</b></span><span class=\"chip by\"><b>EB</b></span><span class=\"chip by\"><b>8F</b></span><span class=\"chip by\"><b>84</b></span><span class=\"chip new by\"><b>EB A5</b></span><span class=\"chip by\"><b>BC</b></span></div>", "순위 <b>3,811</b>: EB + A5 → <b>EB A5</b>"], ["<div class=\"chips\"><span class=\"chip by\"><b>20 EC</b></span><span class=\"chip by\"><b>A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A3</b></span><span class=\"chip by\"><b>BC</b></span><span class=\"chip new by\"><b>EB 8F</b></span><span class=\"chip by\"><b>84</b></span><span class=\"chip by\"><b>EB A5</b></span><span class=\"chip by\"><b>BC</b></span></div>", "순위 <b>4,212</b>: EB + 8F → <b>EB 8F</b>"], ["<div class=\"chips\"><span class=\"chip by\"><b>20 EC</b></span><span class=\"chip by\"><b>A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A3</b></span><span class=\"chip by\"><b>BC</b></span><span class=\"chip by\"><b>EB 8F</b></span><span class=\"chip by\"><b>84</b></span><span class=\"chip new c3\"><b>를</b></span></div>", "순위 <b>4,831</b>: EB A5 + BC → <b>를</b>"], ["<div class=\"chips\"><span class=\"chip new by\"><b>20 EC A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A3</b></span><span class=\"chip by\"><b>BC</b></span><span class=\"chip by\"><b>EB 8F</b></span><span class=\"chip by\"><b>84</b></span><span class=\"chip c2\"><b>를</b></span></div>", "순위 <b>4,889</b>: 20 EC + A0 → <b>20 EC A0</b>"], ["<div class=\"chips\"><span class=\"chip by\"><b>20 EC A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip by\"><b>A3</b></span><span class=\"chip by\"><b>BC</b></span><span class=\"chip new c0\"><b>도</b></span><span class=\"chip c1\"><b>를</b></span></div>", "순위 <b>5,827</b>: EB 8F + 84 → <b>도</b>"], ["<div class=\"chips\"><span class=\"chip by\"><b>20 EC A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip by\"><b>EC</b></span><span class=\"chip new by\"><b>A3 BC</b></span><span class=\"chip c4\"><b>도</b></span><span class=\"chip c0\"><b>를</b></span></div>", "순위 <b>6,847</b>: A3 + BC → <b>A3 BC</b>"], ["<div class=\"chips\"><span class=\"chip by\"><b>20 EC A0</b></span><span class=\"chip by\"><b>9C</b></span><span class=\"chip new c2\"><b>주</b></span><span class=\"chip c3\"><b>도</b></span><span class=\"chip c4\"><b>를</b></span></div>", "순위 <b>9,273</b>: EC + A3 BC → <b>주</b>"], ["<div class=\"chips\"><span class=\"chip new c0\"><b>␣제</b></span><span class=\"chip c1\"><b>주</b></span><span class=\"chip c2\"><b>도</b></span><span class=\"chip c3\"><b>를</b></span></div>", "순위 <b>14,377</b>: 20 EC A0 + 9C → <b>␣제</b>"], ["<div class=\"chips\"><span class=\"chip c0\"><b>␣제</b></span><span class=\"chip c1\"><b>주</b></span><span class=\"chip new c2\"><b>도를</b></span></div>", "순위 <b>123,067</b>: 도 + 를 → <b>도를</b>"], ["<div class=\"chips\"><span class=\"chip new c0\"><b>␣제주</b></span><span class=\"chip c1\"><b>도를</b></span></div>", "순위 <b>197,150</b>: ␣제 + 주 → <b>␣제주</b> · 남은 쌍은 어휘에 없으므로 종료한다."]],{h:54,all:3});
+</script>
+</body>
+</html>

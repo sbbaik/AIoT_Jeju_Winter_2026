@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12차시 대규모 학습과 시스템 적용 · ChatGPT 분해하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../assets/deck.css?v=1">
+</head>
+<body data-foot="ChatGPT 분해하기 · 12차시 대규모 학습과 시스템 적용" data-next="../../">
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+<section class="slide title" data-notes="약 1분. 11차시의 방법을 수천억 개의 가중치에 적용하고, 처음 던진 질문에 답하며 과정을 마친다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 4일차 3교시 · 45분</div><h1><small>12차시</small>대규모 학습과 시스템 적용</h1><p style="margin-top:26px;font-size:30px">ChatGPT는 어떻게 학습되었고, 시스템에는 어떻게 적용하는가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 13일 (수)</p></div></section>
+<section class="slide " data-notes="약 1분. 열두 차시 가운데 현재 위치를 확인한다. 회색은 이미 다룬 차시다.">
+<div class="kicker">4일차의 질문</div>
+<h2>그 많은 가중치의 값은 어떻게 정해지는가?</h2>
+<div class="map"><div class="md"><b>1일차</b><small>1/8 금</small></div><div class="mc done"><small>1차시</small><b>토큰화</b></div><div class="mc done"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc done"><small>3차시</small><b>확률분포와 생성</b></div><div class="md"><b>2일차</b><small>1/11 월</small></div><div class="mc done"><small>4차시</small><b>Attention</b></div><div class="mc done"><small>5차시</small><b>Transformer 블록</b></div><div class="mc done"><small>6차시</small><b>규모와 추론 비용</b></div><div class="md"><b>3일차</b><small>1/12 화</small></div><div class="mc done"><small>7차시</small><b>합성곱 신경망(CNN)</b></div><div class="mc done"><small>8차시</small><b>순환 신경망(RNN)</b></div><div class="mc done"><small>9차시</small><b>Attention으로의 전환과 ViT</b></div><div class="md cur"><b>4일차</b><small>1/13 수</small></div><div class="mc done"><small>10차시</small><b>신경망과 손실함수</b></div><div class="mc done"><small>11차시</small><b>경사하강법과 역전파</b></div><div class="mc cur"><small>12차시</small><b>대규모 학습과 시스템 적용</b></div></div>
+</section>
+<section class="slide " data-notes="약 1분. 아래 줄은 이번 차시의 진행 순서다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
+<div class="kicker">학습 목표</div>
+<h2>이번 차시를 마치면 할 수 있어야 하는 일</h2>
+<ol class="goals"><li>깊은 신경망에서 기울기가 사라지는 이유와 해결 방법을 설명한다</li><li>사전 학습, 미세 조정, 선호도 학습의 데이터와 목표를 구분한다</li><li>새로운 시스템에 모델을 적용하는 절차를 설계한다</li></ol><div class="parts"><span>기울기 소실</span><span>사전 학습</span><span>RLHF</span><span>과적합</span><span>LoRA</span><span>시스템 설계</span></div>
+</section>
+<section class="slide " data-notes="약 3분. sigmoid의 기울기는 σ(1 − σ)이며 σ = 0.5일 때 0.25로 가장 크다. 가중치가 1인 가장 단순한 경우를 가정한 그림이다. RNN이 오래된 정보를 배우기 어려웠던 이유도 같다는 점을 한 명에게 이끌어 낸다.">
+<div class="kicker">규모의 문제 1</div>
+<h2>층이 깊어지면 기울기가 사라진다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.4"><svg id="vS" viewBox="0 0 660 330" width="100%" role="img" aria-label="층에 따른 기울기의 크기"></svg></div><div class="col" style="flex:1"><label class="sl"><span>층의 수</span><input type="range" id="vD" min="2" max="96" step="1" value="48" aria-label="층의 수"><b id="vDV"></b></label><div id="vO" style="margin-top:10px;"></div><div class="col box accent"><h3>원인</h3><p class="small">연쇄 법칙은 층마다 변화율을 <b>곱한다</b>. sigmoid의 기울기는 최대 0.25이다</p></div></div></div><p class="mid" style="margin-top:6px">8차시에서 본 "같은 수를 반복해서 곱한 결과"가 이번에는 <b>층 방향</b>으로 나타난다. 앞쪽 층은 거의 학습되지 않는다</p>
+</section>
+<section class="slide " data-notes="약 3분. 왼쪽 열만 보여 주고 어느 차시에서 보았는지 한 명씩 말하게 한다. LSTM의 셀 상태에서 더하기를 쓴 것도 같은 원리라는 점을 덧붙인다.">
+<div class="kicker">규모의 문제 2</div>
+<h2>기울기가 지나갈 길을 만든다</h2>
+<div class="formula" style="font-size:42px;margin-top:0px"><span class="frac"><span>∂</span><span>∂<i>x</i></span></span> ( <i>x</i> + <i>f</i>(<i>x</i>) ) = <b>1</b> + <i>f ′</i>(<i>x</i>)</div><table class="tight" style="margin-top:8px"><tr><th>장치</th><th>기울기에 미치는 효과</th><th>사용한 곳</th></tr><tr><td>ReLU</td><td>양수 구간의 기울기가 정확히 1이다</td><td>CNN, MLP</td></tr><tr class="hi"><td>잔차 연결</td><td>f′이 0에 가까워도 <b>1이 남아</b> 앞쪽 층까지 전달된다</td><td>ResNet, Transformer</td></tr><tr><td>층 정규화</td><td>값의 범위를 일정하게 유지해 포화를 막는다</td><td>Transformer</td></tr><tr><td>√d<sub>k</sub>로 나누기</td><td>softmax가 한 값에 치우치면 기울기가 0에 가까워진다. 점수의 크기를 줄여 막는다</td><td>Attention</td></tr></table><p class="mid" style="margin-top:24px">5차시와 4차시에서 구조로 배운 장치들은 모두 <b>깊은 모델을 학습시키기 위한 조건</b>이었다</p>
+</section>
+<section class="slide " data-notes="약 2분. 세부 방법은 회사와 모델마다 다르며 여기서는 InstructGPT 논문에 공개된 과정을 기준으로 설명한다고 밝힌다.">
+<div class="kicker">ChatGPT의 학습 단계</div>
+<h2>세 단계를 거쳐 대화하는 모델이 된다</h2>
+<div class="flow" style="margin-top:0px"><div class="step on"><b>사전 학습</b><span>대규모 말뭉치로<br>다음 토큰을 예측한다</span></div><div class="arrow">→</div><div class="step"><b>지도 미세 조정</b><span>사람이 작성한<br>질문과 답을 학습한다</span></div><div class="arrow">→</div><div class="step"><b>선호도 학습</b><span>사람이 선호한 답을<br>더 자주 내도록 한다</span></div><div class="arrow">→</div><div class="step"><b>배포</b><span>가중치를 고정하고<br>생성만 수행한다</span></div></div><table class="tight" style="margin-top:30px"><tr><th>단계</th><th>데이터</th><th>배우는 것</th></tr><tr><td>사전 학습</td><td>웹 문서, 책, 코드 (수천억~수조 토큰)</td><td>언어, 지식, 추론의 형태</td></tr><tr><td>지도 미세 조정</td><td>질문과 모범 답안 (수만 건 규모)</td><td>지시를 따르는 형식</td></tr><tr><td>선호도 학습</td><td>두 답 가운데 나은 것을 고른 기록</td><td>유용하고 안전한 답의 기준</td></tr></table><p class="mid" style="margin-top:24px">세 단계 모두 11차시의 학습 루프를 사용한다. 달라지는 것은 <b>데이터와 손실함수</b>다</p>
+</section>
+<section class="slide " data-notes="약 2분. 빈칸을 한 명씩 채우고 어떤 능력을 사용했는지 말하게 한다. 사실을 저장한 데이터베이스가 따로 있는 것이 아니라 가중치에 분산되어 있으므로 3차시의 환각이 생긴다는 점을 연결한다.">
+<div class="kicker">사전 학습</div>
+<h2>다음 토큰을 맞히는 과정에서 지식이 쌓인다</h2>
+<div class="row" style="margin-top:0px;"><div class="col box "><h3>"제주도에서 가장 높은 산은 ___"</h3><p class="small">맞히려면 <b>사실</b>을 알아야 한다</p></div><div class="col box "><h3>"3 더하기 4는 ___"</h3><p class="small">맞히려면 <b>계산</b>을 해야 한다</p></div><div class="col box "><h3>"문을 닫지 않아서 방이 ___"</h3><p class="small">맞히려면 <b>인과 관계</b>를 알아야 한다</p></div></div><table class="tight" style="margin-top:28px"><tr><th>GPT-3 (2020)</th><th class="num">값</th></tr><tr><td>학습에 사용한 토큰</td><td class="num">약 3,000억 개</td></tr><tr><td>가중치</td><td class="num">1,750억 개</td></tr><tr><td>손실함수</td><td class="num">교차 엔트로피 (10차시)</td></tr><tr><td>정답의 출처</td><td class="num">문장의 다음 토큰 (사람이 붙이지 않는다)</td></tr></table><p class="mid" style="margin-top:24px">목표는 단순하지만, 손실을 낮추려면 <b>언어 이상의 것</b>을 담아야 한다</p>
+</section>
+<section class="slide " data-notes="약 4분. 학습하기 전에 문장 생성을 눌러 무의미한 결과를 먼저 보인다. 바로 앞 단어 하나만 보는 모델이며 가중치는 단어 수의 제곱만큼이다. 손실이 더 내려가지 않는 지점이 있는 이유를 한 명에게 묻는다. 같은 단어 뒤에 여러 단어가 올 수 있으므로 확률이 1이 될 수 없다.">
+<div class="kicker">실험</div>
+<h2>이 브라우저 안에서 언어 모델을 학습시킨다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><svg id="tL" viewBox="0 0 560 250" width="100%" role="img" aria-label="학습 손실 곡선"></svg><div class="btns" style="margin-top:4px"><button class="btn" onclick="tPlay()">학습 시작</button><button class="btn ghost" onclick="tGen()">문장 생성</button><button class="btn ghost" onclick="tReset()">처음으로</button></div><div id="tI" style="margin-top:10px;"></div></div><div class="col" style="flex:1"><div class="gcap">"제주도는" 다음 단어의 확률</div><div id="tP" style="margin-top:0px;"></div><div style="height:12px"></div><div id="tG" style="margin-top:0px;"></div></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 어느 행의 차이가 가장 중요하다고 생각하는지 두 명에게 차례로 묻는다. 정답이 하나인 질문이 아니므로 근거를 듣는다.">
+<div class="kicker">실험의 해석</div>
+<h2>같은 방법을 규모만 키우면 무엇이 달라지는가?</h2>
+<table class="tight" style="margin-top:0px"><tr><th></th><th>방금 학습한 모델</th><th>GPT-3</th></tr><tr><td>입력으로 보는 범위</td><td>바로 앞 단어 1개</td><td>앞의 토큰 2,048개</td></tr><tr><td>구조</td><td>표 하나 (행렬)</td><td>Transformer 블록 96개</td></tr><tr><td>가중치</td><td><span id="tN" style="margin-top:0px;"></span></td><td>1,750억 개</td></tr><tr><td>학습 데이터</td><td>짧은 문장 8개</td><td>약 3,000억 토큰</td></tr><tr class="hi"><td>손실함수와 갱신 방법</td><td>교차 엔트로피, 경사하강법</td><td><b>같다</b> (Adam 사용)</td></tr></table><div class="box accent" style="margin-top:28px"><p class="mid">첫날 본 생성 과정도 같다. 확률분포를 구하고, 난수로 하나를 뽑고, 다시 입력에 붙인다</p></div><p class="mid" style="margin-top:24px">차이를 만든 것은 <b>문맥을 반영하는 구조, 데이터, 계산량</b>이다</p>
+</section>
+<section class="slide " data-notes="약 2분. 두 출력은 현상을 설명하기 위해 만든 예다. 조정 전의 출력이 틀린 것이 아니라 그럴듯한 다음 토큰이라는 점을 한 명에게 설명하게 한다.">
+<div class="kicker">지도 미세 조정</div>
+<h2>이어 쓰는 모델을 답하는 모델로 바꾼다</h2>
+<div class="row" style="margin-top:0px;"><div class="col box "><span class="tag">조정 전</span><h3 style=margin-top:12px>사전 학습만 마친 모델</h3><p class="small">입력: 제주도의 수도 요금은 얼마인가?<br><br>출력: <b>서울의 수도 요금은 얼마인가? 부산의 수도 요금은…</b><br>질문이 나열된 문서처럼 이어 쓴다</p></div><div class="col box accent"><span class="tag">조정 후</span><h3 style=margin-top:12px>미세 조정을 거친 모델</h3><p class="small">입력: 제주도의 수도 요금은 얼마인가?<br><br>출력: <b>요금은 사용량과 업종에 따라 다릅니다. 현재 요금표는…</b><br>질문에 대한 답을 쓴다</p></div></div><div class="row" style="margin-top:26px;"><div class="col box "><h3>방법</h3><p class="small">사람이 작성한 모범 답안을 정답으로 두고 <b>같은 교차 엔트로피</b>로 학습한다</p></div><div class="col box "><h3>적은 데이터로 충분한 이유</h3><p class="small">언어와 지식은 이미 있다. 여기서는 <b>답하는 형식</b>을 배운다</p></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 모델이 내 의견에 지나치게 동의한 경험이 있는지 한 명에게 묻는다. 이를 아첨(sycophancy)이라고 한다. 보상 모델 대신 비교 자료로 직접 학습하는 DPO 같은 방법도 널리 쓰인다.">
+<div class="kicker">선호도 학습</div>
+<h2>사람의 비교를 점수로 바꾸어 학습한다 (RLHF)</h2>
+<div class="flow" style="margin-top:0px"><div class="step"><b>답 여러 개 생성</b><span>같은 질문에<br>여러 번 답한다</span></div><div class="arrow">→</div><div class="step"><b>사람이 비교</b><span>더 나은 답을<br>고른다</span></div><div class="arrow">→</div><div class="step on"><b>보상 모델</b><span>사람의 선호를<br>점수로 예측한다</span></div><div class="arrow">→</div><div class="step on"><b>강화 학습</b><span>점수가 높은 답을<br>늘리도록 갱신한다</span></div></div><div class="row" style="margin-top:28px;"><div class="col box "><h3>비교를 쓰는 이유</h3><p class="small">답의 점수를 직접 매기는 것보다 <b>두 답을 비교하는 것</b>이 쉽고 일관적이다</p></div><div class="col box "><h3>InstructGPT (2022)</h3><p class="small">13억 개 모델의 답이 미세 조정하지 않은 1,750억 개 GPT-3의 답보다 <b>더 선호</b>되었다</p></div><div class="col box accent"><h3>부작용</h3><p class="small">사람이 좋아하는 답과 <b>옳은 답</b>은 다를 수 있다. 사용자의 의견에 맞추어 주는 경향이 생긴다</p></div></div><p class="mid" style="margin-top:24px">10차시에서 확인한 원칙이 여기에도 적용된다. 모델은 <b>목표로 적힌 것</b>을 최적화한다</p>
+</section>
+<section class="slide " data-notes="약 3분. 파란 점은 학습 데이터, 빈 점은 검증 데이터다. 차수를 올리며 두 손실이 갈라지는 지점을 찾게 한다. 시험 데이터로 설정을 고르면 왜 안 되는지 한 명에게 묻는다.">
+<div class="kicker">일반화</div>
+<h2>학습 데이터의 손실만으로는 성능을 알 수 없다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.35"><svg id="oS" viewBox="0 0 660 350" width="88%" role="img" aria-label="다항식 차수에 따른 적합"></svg></div><div class="col" style="flex:1"><label class="sl"><span>다항식의 차수</span><input type="range" id="oD" min="1" max="9" step="1" value="3" aria-label="다항식의 차수"><b id="oDV"></b></label><div id="oO" style="margin-top:8px;"></div><div class="btns" style="margin-top:4px"><button class="btn ghost" onclick="oNew()">새 데이터</button></div><div style="height:10px"></div><div class="col box accent"><h3>과적합</h3><p class="small">규칙이 아니라 <b>잡음까지 외운</b> 상태다</p></div></div></div><p class="small" style="margin-top:12px">학습 데이터로 <b>가중치</b>를, 검증 데이터로 <b>차수와 학습률 같은 설정</b>을 정하고, 시험 데이터는 마지막에 <b>한 번만</b> 쓴다</p>
+</section>
+<section class="slide " data-notes="약 3분. d = 768일 때 W 하나의 가중치는 589,824개다. r = 8의 결과를 한 명에게 먼저 계산하게 한다. 768 × 8 × 2 = 12,288개, 약 2.1%다.">
+<div class="kicker">전이 학습</div>
+<h2>큰 모델의 일부만 추가로 학습한다 (LoRA)</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><div class="formula" style="font-size:42px;margin-top:0px"><i>W′</i> = <i>W</i> + <i>A B</i></div><p class="mid" style="margin-top:6px">W는 고정하고, 폭이 좁은 두 행렬 A (d × r)와 B (r × d)만 학습한다</p><label class="sl"><span>순위 r</span><input type="range" id="rR" min="1" max="64" step="1" value="8" aria-label="순위 r"><b id="rRV"></b></label><div id="rO2" style="margin-top:8px;"></div></div><div class="col" style="flex:1"><div class="col box "><h3>바탕이 되는 생각</h3><p class="small">미세 조정에 필요한 변화는 <b>적은 수의 방향</b>으로 표현할 수 있다는 가정이다</p></div><div style="height:14px"></div><div class="col box "><h3>장점</h3><p class="small">적은 메모리로 학습하고, 업무마다 <b>작은 파일(A, B)만</b> 바꾸어 끼울 수 있다</p></div><div style="height:14px"></div><div class="col box accent"><h3>선택 순서</h3><p class="small">① 프롬프트 → ② 검색(RAG) → ③ 미세 조정. 지식이 자주 바뀌면 ②, <b>형식과 판단 기준</b>을 바꾸려면 ③을 쓴다</p></div></div></div>
+</section>
+<section class="slide " data-notes="약 4분. 오른쪽 열을 한 명씩 답하게 한다. 날짜 기준 분할을 하지 않으면 시험 점수가 실제보다 높게 나온다. 이를 데이터 누출이라고 한다. 수량은 예시다.">
+<div class="kicker">시스템 적용</div>
+<h2>공장의 불량 검출 시스템을 설계한다</h2>
+<div class="flow" style="margin-top:0px"><div class="step"><b>수집</b><span>정상 5,000장<br>불량 60장</span></div><div class="arrow">→</div><div class="step on"><b>분할</b><span>날짜를 기준으로<br>학습, 검증, 시험</span></div><div class="arrow">→</div><div class="step on"><b>전이 학습</b><span>공개된 시각 모델의<br>뒤쪽 층만 학습</span></div><div class="arrow">→</div><div class="step"><b>기준값 결정</b><span>검증 데이터의<br>재현율 기준</span></div><div class="arrow">→</div><div class="step"><b>배포</b><span>기기에서 추론,<br>양자화 적용</span></div><div class="arrow">→</div><div class="step on"><b>감시</b><span>분포 변화를<br>추적한다</span></div></div><table class="tight" style="margin-top:24px"><tr><th>결정</th><th>근거가 되는 차시</th></tr><tr><td>연속 촬영한 거의 같은 사진이 학습과 시험에 나뉘어 들어가지 않게 한다</td><td><span class="reveal" onclick="this.classList.add('shown')">12차시 · 일반화</span></td></tr><tr><td>불량을 놓치는 비용을 손실에 반영한다</td><td><span class="reveal" onclick="this.classList.add('shown')">10차시 · 비용이 다른 손실</span></td></tr><tr><td>기기에서 실행할 수 있도록 정밀도를 낮춘다</td><td><span class="reveal" onclick="this.classList.add('shown')">6차시 · 양자화</span></td></tr><tr><td>조명과 제품이 바뀌면 다시 학습한다</td><td><span class="reveal" onclick="this.classList.add('shown')">12차시 · 분포가 달라진 데이터</span></td></tr></table>
+</section>
+<section class="slide " data-notes="약 3분. 단계마다 한 명씩 해당 차시에서 배운 내용을 한 문장으로 말하게 한다. 앞 학생이 끝낸 곳에서 다음 학생이 이어 간다.">
+<div class="kicker">전체 연결 1</div>
+<h2>열두 차시가 하나의 시스템으로 연결된다</h2>
+<div class="player" id="all" style="margin-top:0px"></div>
+</section>
+<section class="slide " data-notes="약 3분. 네 명에게 한 줄씩 먼저 답하게 한 뒤 공개한다. 학생의 표현을 살려 부족한 부분만 보충한다.">
+<div class="kicker">전체 연결 2</div>
+<h2>네 개의 질문에 답한다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>질문</th><th>답</th></tr><tr><td>질문을 입력하면 ChatGPT는 어떻게 답을 생성하는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">토큰으로 나누어 벡터로 바꾸고, 다음 토큰의 확률분포에서 하나씩 뽑는다</span></td></tr><tr><td>그 확률분포는 어떤 구조가 계산하는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">Attention과 FFN을 쌓은 Transformer가 문맥을 반영해 계산한다</span></td></tr><tr><td>Transformer는 이전 신경망의 어떤 한계를 해결했는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">먼 정보를 직접 참조하고 모든 위치를 동시에 계산한다</span></td></tr><tr><td>그 많은 가중치의 값은 어떻게 정해지는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">예측의 손실을 정의하고, 역전파로 구한 기울기의 반대 방향으로 갱신한다</span></td></tr></table>
+</section>
+<section class="slide " data-notes="약 2분. 졸업 프로젝트나 관심 있는 시스템에 대입해 다섯 번째 질문에 답하게 한다. 한두 명의 답을 듣는다.">
+<div class="kicker">엔지니어의 판단</div>
+<h2>시스템에 적용하기 전에 확인할 다섯 가지</h2>
+<table class="tight" style="margin-top:0px"><tr><th>확인할 것</th><th>질문</th></tr><tr><td>문제</td><td>확률적으로 생성한 답을 허용할 수 있는 업무인가?</td></tr><tr><td>근거</td><td>답의 출처를 확인할 수 있는가?</td></tr><tr><td>비용</td><td>문맥 길이, 지연 시간, 메모리가 요구 사항을 충족하는가?</td></tr><tr><td>평가</td><td>실제 환경과 같은 분포의 시험 데이터가 있는가?</td></tr><tr class="hi"><td>책임</td><td>모델이 틀렸을 때 <b>누가 발견하고, 무엇이 작동을 멈추는가?</b></td></tr></table><div class="box accent" style="margin-top:30px"><p class="mid">모델은 시스템의 한 부품이다. <b>부품의 오류를 가정하고</b> 전체를 설계하는 일은 엔지니어의 몫이다</p></div>
+</section>
+<section class="slide " data-notes="약 1분. 슬라이드 주소를 다시 안내하고 질문을 받는다.">
+<div class="kicker">기말고사 안내</div>
+<h2>1월 14일 (목), 수업과 같은 시간에 시작한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col box "><h3>시험 범위</h3><p class="small">동영상 강의에서 다룬 내용</p></div><div class="col box "><h3>시험 감독</h3><p class="small">조교가 진행한다</p></div><div class="col box accent"><h3>질문</h3><p class="small">시험에 관한 질문은 <b>오늘</b> 받는다</p></div></div><table class="tight" style="margin-top:30px"><tr><th>대면강의에서 복습하면 도움이 되는 계산</th><th class="num">차시</th></tr><tr><td>코사인 유사도, softmax와 temperature</td><td class="num">2, 3</td></tr><tr><td>Attention의 참조 비율과 가중 평균</td><td class="num">4</td></tr><tr><td>합성곱의 결과와 출력의 크기, 순환 상태의 갱신</td><td class="num">7, 8</td></tr><tr><td>교차 엔트로피, 역전파와 가중치 갱신</td><td class="num">10, 11</td></tr></table>
+</section>
+<section class="slide" data-notes="약 1분. 네 날 동안 답해 준 학생들에게 감사를 전하고 마친다."><div class="center"><div class="kicker">4일차 · 전체 정리</div><div class="big-q" style="font-size:48px">ChatGPT는 <span class="hl">다음 토큰의 확률</span>을 계산하도록<br><span class="hl">데이터로 학습된 거대한 함수</span>다</div><p class="sub" style="margin-top:32px">원리를 알면 무엇을 맡기고 무엇을 확인해야 하는지 스스로 판단할 수 있다</p></div></section>
+
+</div></div>
+<script src="../../assets/deck.js?v=1"></script>
+<script>
+on(['vD'],()=>{const n=+$('vD').value,X=i=>60+i*(570/95),lo=-58,Y=v=>20+(Math.max(v,lo)/lo)*270;$('vDV').textContent=n+'층';const C=[['sigmoid (최대 0.25)','#d64545',i=>i*Math.log10(.25)],['기울기 0.9','#2f6fde',i=>i*Math.log10(.9)],['잔차 연결 (1이 남는 경로)','#1f9d6b',i=>0]];let h='<path d="M60 20V290H640" fill="none" stroke="#9aa3b2" stroke-width="2"/>';C.forEach((c,k)=>{let p='';for(let i=0;i<n;i++)p+=(i?'L':'M')+X(i)+' '+Y(c[2](i));h+='<path d="'+p+'" fill="none" stroke="'+c[1]+'" stroke-width="5"/><text x="'+(620)+'" y="'+(70+k*30)+'" text-anchor="end" font-size="19" font-weight="700" fill="'+c[1]+'">'+c[0]+'</text>';});[0,-20,-40].forEach(v=>h+='<text x="52" y="'+(Y(v)+6)+'" text-anchor="end" font-size="16" fill="#5b6577">10'+(v?'⁻'+(v===-20?'²⁰':'⁴⁰'):'⁰')+'</text>');$('vS').innerHTML=h+'<text x="350" y="316" text-anchor="middle" font-size="18" fill="#5b6577">출력층에서 떨어진 층의 수</text>';
+ const s=v=>{const e=Math.floor(v);return v===0?'1':v>-3?(10**v).toFixed(3):(10**(v-e)).toFixed(1)+' × 10<sup>−'+(-e)+'</sup>';};$('vO').innerHTML=tbl(['첫 번째 층에 도달하는 기울기','상대값'],C.map(c=>[c[0],s(c[2](n-1))]))+'<div style="height:12px"></div>';});
+const TX=['제주도는 정말 아름답다','제주도는 정말 따뜻하다','제주도는 아름다운 섬이다','제주도는 감귤이 유명하다','한라산은 정말 높다','한라산은 아름다운 산이다','바다는 정말 아름답다','바다는 정말 맑다'].map(s=>['<시작>',...s.split(' '),'<끝>']),VC=[...new Set(TX.flat())],VN=VC.length,PR=[];TX.forEach(s=>{for(let i=0;i<s.length-1;i++)PR.push([VC.indexOf(s[i]),VC.indexOf(s[i+1])]);});let tw,th_,tt=null;$('tN').textContent=VN+' × '+VN+' = '+VN*VN+'개';
+function tReset(){clearInterval(tt);tt=null;tw=Array.from({length:VN},()=>Array.from({length:VN},()=>(RND()-.5)*.6));th_=[tLoss()];$('tG').innerHTML='<div class="box"><p class="small">문장 생성을 누르면 현재 가중치로 만든 문장이 나온다</p></div>';drawT();}
+function tLoss(){return PR.reduce((s,p)=>s-Math.log(softmax(tw[p[0]])[p[1]]),0)/PR.length;}
+function tSt(n){for(let q=0;q<n;q++){const g=tw.map(r=>r.map(()=>0));PR.forEach(p=>{softmax(tw[p[0]]).forEach((v,j)=>g[p[0]][j]+=(v-(j===p[1]?1:0))/PR.length);});tw.forEach((r,i)=>r.forEach((_,j)=>r[j]-=4*g[i][j]));}th_.push(tLoss());drawT();}
+function tPlay(){if(tt)return;if(th_.length>100)tReset();tt=setInterval(()=>{tSt(2);if(th_.length>100){clearInterval(tt);tt=null;tGen();}},60);}
+function tGen(){const a=[];for(let k=0;k<3;k++){let i=0,s=[];for(let n=0;n<7;n++){const p=softmax(tw[i]);let u=RND(),j=0;while(j<VN-1&&(u-=p[j])>0)j++;if(VC[j]==='<끝>')break;s.push(VC[j]==='<시작>'?'〈시작〉':VC[j]);i=j;}a.push(s.join(' ')||'(빈 문장)');}$('tG').innerHTML='<div class="box accent"><p class="small">생성한 문장 ('+((th_.length-1)*2)+'번 갱신한 가중치)</p>'+a.map(x=>'<p class="mid">'+x+'</p>').join('')+'</div>';}
+function drawT(){const X=i=>50+i*4.9,Y=v=>215-v*65,m=(()=>{const c={};PR.forEach(p=>{(c[p[0]]??={n:0});c[p[0]].n++;c[p[0]][p[1]]=(c[p[0]][p[1]]||0)+1;});return PR.reduce((s,p)=>s-Math.log(c[p[0]][p[1]]/c[p[0]].n),0)/PR.length;})();$('tL').innerHTML='<path d="M50 215H550M50 215V12" stroke="#9aa3b2" stroke-width="2"/><path d="M50 '+Y(m)+'H550" stroke="#1f9d6b" stroke-width="2" stroke-dasharray="6 6"/><text x="545" y="'+(Y(m)+24)+'" text-anchor="end" font-size="17" fill="#1f9d6b">이 구조로 도달할 수 있는 최솟값 '+m.toFixed(2)+'</text><path d="'+th_.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')+'" fill="none" stroke="#e8772e" stroke-width="4"/><circle cx="'+X(th_.length-1)+'" cy="'+Y(th_[th_.length-1])+'" r="7" fill="#e8772e"/><text x="300" y="242" text-anchor="middle" font-size="17" fill="#5b6577">갱신 횟수</text>';
+ $('tI').innerHTML='<p class="small">학습 문장 8개 · 어휘 '+VN+'개 · '+((th_.length-1)*2)+'번 갱신 · 평균 손실 <b>'+th_[th_.length-1].toFixed(3)+'</b></p>';const p=softmax(tw[VC.indexOf('제주도는')]),o=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,5);$('tP').innerHTML=bars(o.map(x=>[VC[x[1]].replace('<','〈').replace('>','〉'),x[0]*100,(x[0]*100).toFixed(0)+'%']),130);}
+tReset();players.push({last:()=>{while(th_.length<=100)tSt(2);tGen();}});
+let OD;function oNew(){const f=x=>.5+.35*Math.sin(5*x-.6),z=(n,o)=>Array.from({length:n},(_,i)=>{const x=(i+o)/n;return [x,f(x)+(RND()-.5)*.26];});OD={f,a:z(10,.5),b:z(20,.35)};drawO();}
+function fitP(D,d){const X=D.map(p=>Array.from({length:d+1},(_,k)=>(2*p[0]-1)**k)),n=d+1,A=Array.from({length:n},(_,i)=>Array.from({length:n+1},(_,j)=>j<n?X.reduce((s,r)=>s+r[i]*r[j],0)+(i===j?1e-9:0):X.reduce((s,r,q)=>s+r[i]*D[q][1],0)));for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];for(let r=0;r<n;r++)if(r!==i){const q=A[r][i]/A[i][i];for(let c=i;c<=n;c++)A[r][c]-=q*A[i][c];}}const w=A.map((r,i)=>r[n]/r[i]);return x=>w.reduce((s,v,k)=>s+v*(2*x-1)**k,0);}
+function drawO(){const d=+$('oD').value;$('oDV').textContent=d+'차';const g=fitP(OD.a,d),X=v=>40+v*600,Y=v=>310-v*290,C=v=>Math.max(-.04,Math.min(1.06,v)),E=D=>D.reduce((s,p)=>s+(g(p[0])-p[1])**2,0)/D.length;let a='',b='';for(let x=0;x<=1.0001;x+=.005){a+=(a?'L':'M')+X(x)+' '+Y(C(g(x)));b+=(b?'L':'M')+X(x)+' '+Y(OD.f(x));}
+ $('oS').innerHTML='<path d="M40 322H645" stroke="#9aa3b2" stroke-width="2"/><path d="'+b+'" fill="none" stroke="#c3cad6" stroke-width="6"/><path d="'+a+'" fill="none" stroke="#e8772e" stroke-width="4"/>'+OD.a.map(p=>'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="8" fill="#2f6fde"/>').join('')+OD.b.map(p=>'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="7" fill="#fff" stroke="#1f9d6b" stroke-width="3"/>').join('')+'<text x="40" y="345" font-size="17" fill="#5b6577">파랑 = 학습, 초록 테두리 = 검증, 회색 = 실제 규칙</text>';
+ const B=Array.from({length:9},(_,i)=>{const h=fitP(OD.a,i+1);return OD.b.reduce((s,p)=>s+(h(p[0])-p[1])**2,0)/OD.b.length;}),m=B.indexOf(Math.min(...B))+1;$('oO').innerHTML=tbl(['평균 제곱 오차',d+'차'],[['학습 데이터',E(OD.a).toFixed(4)],['검증 데이터','<b>'+(E(OD.b)>99?'99 초과':E(OD.b).toFixed(4))+'</b>']])+'<p class="small" style="margin:10px 0">검증 손실이 가장 작은 차수: <b>'+m+'차</b></p>';}
+oNew();$('oD').addEventListener('input',drawO);
+on(['rR'],()=>{const r=+$('rR').value,n=768*r*2;$('rRV').textContent=r;$('rO2').innerHTML=tbl(['d = 768','학습할 가중치'],[['W 전체','589,824'],['A와 B','<b>'+nf(n)+'</b>'],['비율','<b>'+(n/589824*100).toFixed(1)+'%</b>']]);});
+(function(){const B=[['입력','문장',''],['토큰화','정수열','1'],['임베딩','벡터','2'],['Transformer','블록 L개','4 · 5'],['확률분포','softmax','3'],['생성','난수로 선택','3']];const f=k=>{let h='<svg viewBox="0 0 1130 350" width="100%"><defs><marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b2333"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8772e"/></marker></defs>';B.forEach((b,i)=>{const x=10+i*188,on=k>=Math.min(i,4)||k>4;h+='<rect x="'+x+'" y="110" width="156" height="90" rx="12" fill="'+(i===k?'#e8772e':on?'#fdf0e6':'#f6f7f9')+'" stroke="'+(on?'#e8772e':'#d5dae2')+'" stroke-width="2.5"/><g text-anchor="middle" fill="'+(i===k?'#fff':on?'#1b2333':'#9aa3b2')+'"><text x="'+(x+78)+'" y="150" font-size="24" font-weight="800">'+b[0]+'</text><text x="'+(x+78)+'" y="180" font-size="18">'+b[1]+(b[2]?' ('+b[2]+'차시)':'')+'</text></g>';if(i<5)h+='<path d="M'+(x+158)+' 155H'+(x+184)+'" stroke="#1b2333" stroke-width="3" marker-end="url(#al)"/>';});
+ if(k>=5)h+='<path d="M1028 108V66H88V104" fill="none" stroke="#1b2333" stroke-width="3" marker-end="url(#al)"/><text x="558" y="52" text-anchor="middle" font-size="21" font-weight="700" fill="#1b2333">생성한 토큰을 입력에 붙여 반복한다 · 비용 O(n²)과 KV 캐시 (6차시)</text>';
+ if(k>=6)h+='<text x="656" y="238" text-anchor="middle" font-size="19" font-weight="700" fill="#2f6fde">CNN과 RNN의 한계를 해결 (7 · 8 · 9차시)</text>';
+ if(k>=7)h+='<rect x="750" y="268" width="170" height="62" rx="12" fill="#fff" stroke="#e8772e" stroke-width="3"/><text x="835" y="306" text-anchor="middle" font-size="22" font-weight="800" fill="#c95f1b">손실 (10차시)</text><path d="M850 204V264" stroke="#e8772e" stroke-width="4" marker-end="url(#am)"/><path d="M746 300H464V206" fill="none" stroke="#e8772e" stroke-width="4" marker-end="url(#am)"/><text x="604" y="326" text-anchor="middle" font-size="21" font-weight="700" fill="#c95f1b">역전파와 갱신 (11 · 12차시)</text>';return h+'</svg>';};
+ const T=['사용자의 문장에서 시작한다.','BPE가 문장을 어휘집의 토큰으로 나눈다.','토큰마다 의미를 담은 벡터를 찾는다.','Attention이 문맥을 섞고 FFN이 특징을 가공한다.','마지막 벡터를 모든 토큰과 비교해 확률분포를 얻는다.','난수로 토큰 하나를 뽑아 입력에 붙이고 다시 계산한다.','이 구조는 먼 정보의 손실과 순차 계산이라는 이전 신경망의 한계를 해결하며 등장했다.','모든 가중치는 다음 토큰 예측의 손실을 줄이는 방향으로 정해졌다.'];player('all',T.map((t,i)=>[f(i),t]),{h:350,ms:2200});})();
+</script>
+</body>
+</html>

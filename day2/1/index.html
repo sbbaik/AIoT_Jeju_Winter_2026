@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4차시 Attention · ChatGPT 분해하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../assets/deck.css?v=1">
+</head>
+<body data-foot="ChatGPT 분해하기 · 4차시 Attention" data-next="../../day2/2/">
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+<section class="slide title" data-notes="약 1분. 1일차에는 점수가 주어졌다고 가정했다. 2일차에는 그 점수를 계산하는 구조를 세 차시에 걸쳐 분석한다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 2일차 1교시 · 45분</div><h1><small>4차시</small>Attention</h1><p style="margin-top:26px;font-size:30px">토큰 벡터는 어떻게 문맥을 반영하는가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 11일 (월)</p></div></section>
+<section class="slide " data-notes="약 1분. 열두 차시 가운데 현재 위치를 확인한다. 회색은 이미 다룬 차시다.">
+<div class="kicker">2일차의 질문</div>
+<h2>그 확률분포는 어떤 구조가 계산하는가?</h2>
+<div class="map"><div class="md"><b>1일차</b><small>1/8 금</small></div><div class="mc done"><small>1차시</small><b>토큰화</b></div><div class="mc done"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc done"><small>3차시</small><b>확률분포와 생성</b></div><div class="md cur"><b>2일차</b><small>1/11 월</small></div><div class="mc cur"><small>4차시</small><b>Attention</b></div><div class="mc"><small>5차시</small><b>Transformer 블록</b></div><div class="mc"><small>6차시</small><b>규모와 추론 비용</b></div><div class="md"><b>3일차</b><small>1/12 화</small></div><div class="mc"><small>7차시</small><b>합성곱 신경망(CNN)</b></div><div class="mc"><small>8차시</small><b>순환 신경망(RNN)</b></div><div class="mc"><small>9차시</small><b>Attention으로의 전환과 ViT</b></div><div class="md"><b>4일차</b><small>1/13 수</small></div><div class="mc"><small>10차시</small><b>신경망과 손실함수</b></div><div class="mc"><small>11차시</small><b>경사하강법과 역전파</b></div><div class="mc"><small>12차시</small><b>대규모 학습과 시스템 적용</b></div></div>
+</section>
+<section class="slide " data-notes="약 1분. 아래 줄은 이번 차시의 진행 순서다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
+<div class="kicker">학습 목표</div>
+<h2>이번 차시를 마치면 할 수 있어야 하는 일</h2>
+<ol class="goals"><li>Query, Key, Value의 역할을 구분하고 attention을 식으로 정의한다</li><li>작은 예제에서 attention의 출력을 손으로 계산한다</li><li>행렬의 크기를 추적하고 √d<sub>k</sub>로 나누는 이유를 설명한다</li></ol><div class="parts"><span>문맥의 필요성</span><span>Q · K · V</span><span>손계산</span><span>행렬 계산</span><span>해석의 한계</span><span>IoT 적용</span></div>
+</section>
+<section class="slide " data-notes="약 2분. 2차시에서 남겨 둔 문제다. 좌표는 과일과 탈것 두 축으로 줄인 수업용 값이며 뒤의 손계산에서 그대로 쓴다.">
+<div class="kicker">해결할 문제</div>
+<h2>같은 토큰에서 문맥에 따라 다른 벡터를 얻어야 한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><svg viewBox="0 0 520 380" width="100%" role="img" aria-label="과일과 탈것 사이에 놓인 배"><g stroke="#9aa3b2" stroke-width="2"><line x1="60" y1="330" x2="500" y2="330"/><line x1="60" y1="330" x2="60" y2="20"/></g><text x="400" y="364" font-size="20" fill="#5b6577">과일 성분 →</text><text x="72" y="34" font-size="20" fill="#5b6577">탈것 성분 ↑</text><g font-size="24" font-weight="700"><circle cx="390" cy="322" r="9" fill="#c3cad6"/><text x="360" y="300" fill="#5b6577">달콤한 (3, 0)</text><circle cx="68" cy="80" r="9" fill="#c3cad6"/><text x="86" y="88" fill="#5b6577">바다의 (0, 3)</text><circle cx="170" cy="240" r="12" fill="#e8772e"/><text x="188" y="236" fill="#e8772e">배 (1, 1)</text></g><g stroke="#e8772e" stroke-width="3" stroke-dasharray="7 6" fill="none"><path d="M186 250 Q260 300 340 314"/><path d="M160 225 Q120 160 88 110"/></g></svg></div><div class="col" style="flex:1"><div class="col box "><h3>입력</h3><p class="small">2차시의 임베딩은 어느 문장에서든 배 = (1, 1)을 내놓는다</p></div><div style="height:14px"></div><div class="col box accent"><h3>목표</h3><p class="small">"달콤한 배"에서는 과일 쪽으로, "바다의 배"에서는 탈것 쪽으로 <b>벡터를 이동</b>시킨다</p></div><div style="height:14px"></div><div class="col box "><h3>질문</h3><p class="small">이동할 방향과 거리를 <b>무엇으로 정하는가?</b></p></div></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 버튼을 누르기 전에 문장마다 가득 찬 것, 빈 것이 무엇인지 한 명씩 묻는다. 왜 그렇게 판단했는지도 묻는다. 비율은 수업용이다. 문법이 아니라 상황을 알아야 풀리는 이런 문제를 위노그라드 스키마라고 부른다.">
+<div class="kicker">관찰</div>
+<h2>어떤 단어를 참조해야 하는지는 문장마다 다르다</h2>
+<div class="btns" style="margin-bottom:10px"><button class="btn" id="aFull">① 병의 물을 컵에 따랐더니 가득 찼다</button><button class="btn ghost" id="aEmpty">② 병의 물을 컵에 따랐더니 텅 비었다</button></div><svg id="arcs" viewBox="0 0 1080 360" width="100%" role="img" aria-label="마지막 말이 앞의 단어를 참조하는 비율"></svg><p class="mid" style="margin-top:6px">마지막 말만 바뀌었는데 참조할 단어가 <b>컵</b>에서 <b>병</b>으로 바뀐다. 위치로 고정된 규칙으로는 처리할 수 없다</p>
+</section>
+<section class="slide " data-notes="약 3분. 해시 테이블과 비교하면 이해가 빠르다. 딕셔너리는 일치 여부를 0과 1로 판단하지만 attention은 유사도를 비율로 바꾼다. 연속적이라는 조건이 왜 필요한지는 11차시의 미분과 이어진다.">
+<div class="kicker">핵심 발상</div>
+<h2>정확히 일치하는 항목 대신 비슷한 항목을 섞는다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><div class="gcap">딕셔너리: 일치하는 키 하나의 값을 반환</div><pre style="margin-top:0px">d = {"과일": v1, "탈것": v2}
+d["과일"]       <i># → v1</i>
+d["과일 같은"]  <i># → KeyError</i></pre></div><div class="col" style="flex:1"><div class="gcap">attention: 모든 값을 유사도만큼 섞어 반환</div><pre style="margin-top:0px"><b>def</b> attention(q, K, V):
+    w = softmax([dot(q, k) <b>for</b> k <b>in</b> K])
+    <b>return</b> sum(w[i] * V[i] <b>for</b> i <b>in</b> …)</pre></div></div><div class="row" style="margin-top:26px;"><div class="col box "><h3>Query</h3><p class="small">지금 토큰이 <b>찾는 것</b></p></div><div class="col box "><h3>Key</h3><p class="small">각 토큰이 <b>자신을 알리는 색인</b></p></div><div class="col box "><h3>Value</h3><p class="small">참조될 때 <b>실제로 전달하는 내용</b></p></div></div><div class="box accent" style="margin-top:24px"><p class="mid">결과는 항상 존재하고 연속적으로 변한다. 그래서 <b>학습으로 조정할 수 있는 검색</b>이 된다</p></div>
+</section>
+<section class="slide " data-notes="약 3분. 만약 Q와 K가 같다면 a가 b를 참조하는 점수와 b가 a를 참조하는 점수가 항상 같아진다는 점을 한 명에게 확인하게 한다. 참조 관계는 대칭이 아니므로 나누는 편이 표현력이 크다.">
+<div class="kicker">Query, Key, Value의 생성</div>
+<h2>한 벡터를 세 가지 역할로 변환한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><svg viewBox="0 0 560 320" width="100%" role="img" aria-label="입력 벡터에서 Q, K, V를 만드는 과정"><defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa3b2"/></marker></defs><rect x="20" y="130" width="120" height="60" rx="10" fill="#1b2333"/><text x="80" y="169" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">x</text><g stroke="#9aa3b2" stroke-width="3" marker-end="url(#m4)"><path d="M142 150L236 62"/><path d="M142 160H236"/><path d="M142 170L236 258"/></g><g font-size="24" font-weight="700"><g fill="#f6f7f9" stroke="#e3e7ee" stroke-width="2"><rect x="240" y="32" width="100" height="56" rx="8"/><rect x="240" y="132" width="100" height="56" rx="8"/><rect x="240" y="232" width="100" height="56" rx="8"/></g><g fill="#1b2333" text-anchor="middle"><text x="290" y="68">W<tspan font-size="17" dy="5">Q</tspan></text><text x="290" y="168">W<tspan font-size="17" dy="5">K</tspan></text><text x="290" y="268">W<tspan font-size="17" dy="5">V</tspan></text></g><g stroke="#9aa3b2" stroke-width="3" marker-end="url(#m4)"><path d="M342 60H416"/><path d="M342 160H416"/><path d="M342 260H416"/></g><g fill="#e8772e"><text x="428" y="68">q 찾는 것</text></g><g fill="#2f6fde"><text x="428" y="168">k 색인</text></g><g fill="#1f9d6b"><text x="428" y="268">v 내용</text></g></g></svg></div><div class="col" style="flex:1"><div class="col box "><h3>행렬곱</h3><p class="small">q = x W<sub>Q</sub>, &nbsp;k = x W<sub>K</sub>, &nbsp;v = x W<sub>V</sub><br>W는 모든 토큰이 <b>공유</b>하는 d × d<sub>k</sub> 행렬이다</p></div><div style="height:14px"></div><div class="col box accent"><h3>왜 셋으로 나누는가</h3><p class="small">찾는 것과 가진 것은 다르다. 동사는 주어를 <b>찾지만</b>, 자신이 주어라고 <b>알리지는</b> 않는다</p></div><div style="height:14px"></div><div class="col box "><h3>값의 출처</h3><p class="small">W의 원소는 학습으로 정해진다</p></div></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 행렬의 크기를 한 줄씩 한 명에게 확인하게 한다. 크기를 추적하는 습관이 구현 오류를 줄인다. 2017년 논문 Attention Is All You Need의 식이다.">
+<div class="kicker">정의</div>
+<h2>Scaled dot-product attention</h2>
+<div class="formula" style="font-size:44px;margin-top:0px">Attention(<i>Q</i>, <i>K</i>, <i>V</i>) = softmax( <span class="frac"><span><i>Q K</i><sup>T</sup></span><span>√<i>d<sub>k</sub></i></span></span> ) <i>V</i></div><table class="tight" style="margin-top:14px"><tr><th>단계</th><th>계산</th><th>크기</th><th>의미</th></tr><tr><td>① 점수</td><td>Q K<sup>T</sup></td><td>(n × d<sub>k</sub>)(d<sub>k</sub> × n) = <b>n × n</b></td><td>모든 토큰 쌍의 관련도</td></tr><tr><td>② 조정</td><td>÷ √d<sub>k</sub></td><td>n × n</td><td>점수의 크기를 일정하게 유지한다</td></tr><tr><td>③ 비율</td><td>행마다 softmax</td><td>n × n</td><td>각 행의 합이 1이 된다</td></tr><tr><td>④ 결합</td><td>× V</td><td>(n × n)(n × d<sub>v</sub>) = <b>n × d<sub>v</sub></b></td><td>비율만큼 내용을 섞는다</td></tr></table><p class="small" style="margin-top:20px">softmax는 3차시와 같은 함수다. 거기서는 다음 토큰을 고르는 확률이었고, 여기서는 <b>참조 비율</b>이다</p>
+</section>
+<section class="slide " data-notes="약 6분. 각자 3분 계산한 뒤 단계마다 한 명씩 묻는다. 첫 점수는 함께 구한다: 배·저 = 0. 추가 질문은 두 축의 대칭성을 이용하면 성분만 바꾸면 된다는 점을 알아차리게 하는 문제다.">
+<div class="kicker">손계산</div>
+<h2>"저 달콤한 배"를 읽은 뒤 배의 벡터를 구하라</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><table class="tight" style="margin-top:0px"><tr><th>토큰</th><th>벡터 (과일, 탈것)</th></tr><tr><td>저</td><td>(0, 0)</td></tr><tr><td>달콤한</td><td>(3, 0)</td></tr><tr><td>배</td><td>(1, 1)</td></tr></table><p class="small" style="margin-top:18px">계산을 줄이기 위해 Q = K = V = 토큰 벡터로 두고 √d<sub>k</sub>는 생략한다</p></div><div class="col" style="flex:1.2"><div class="gcap">참고</div><table class="tight" style="margin-top:0px"><tr><th>점수</th><th class="num">0</th><th class="num">1</th><th class="num">2</th><th class="num">3</th></tr><tr><td>e<sup>점수</sup></td><td class="num">1.0</td><td class="num">2.7</td><td class="num">7.4</td><td class="num">20.1</td></tr></table><ol style="margin-top:22px"><li class="mid" style="font-size:24px">배와 각 토큰의 <b>내적</b>을 구한다</li><li style="font-size:24px">지수를 취해 합으로 나눈다 (<b>softmax</b>)</li><li style="font-size:24px">비율 × 벡터를 모두 <b>더한다</b></li></ol></div></div><div class="box accent" style="margin-top:24px"><p class="mid">추가 질문: 달콤한을 바다의 (0, 3)으로 바꾼 결과를 <b>다시 계산하지 않고</b> 구할 수 있는가?</p></div>
+</section>
+<section class="slide " data-notes="약 3분. 표의 칸을 클릭하면 값이 보인다. 코사인 유사도는 내적 2 × 2.38 × 0.26 ≈ 1.24를 길이 제곱 5.73으로 나눈 값이다. 반올림에 따라 끝자리는 달라질 수 있다.">
+<div class="kicker">풀이</div>
+<h2>배의 벡터가 (1, 1)에서 (2.38, 0.26)으로 이동한다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>토큰</th><th class="num">① 내적</th><th class="num">e<sup>점수</sup></th><th class="num">② 비율</th><th class="num">③ 비율 × 벡터</th></tr><tr><td>저 (0, 0)</td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">0</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">1.0</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">0.04</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">(0, 0)</span></td></tr><tr><td>달콤한 (3, 0)</td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">3</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">20.1</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">0.71</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">(2.12, 0)</span></td></tr><tr><td>배 (1, 1)</td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">2</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">7.4</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">0.26</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">(0.26, 0.26)</span></td></tr><tr class="hi"><td>합계</td><td class="num"><span class="reveal" onclick="this.classList.add('shown')"></span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">28.5</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')">1</span></td><td class="num"><span class="reveal" onclick="this.classList.add('shown')"><b>(2.38, 0.26)</b></span></td></tr></table><div class="row" style="margin-top:26px;"><div class="col box "><h3>대칭성</h3><p class="small">"저 바다의 배"는 두 성분이 바뀐 <b>(0.26, 2.38)</b>이 된다</p></div><div class="col box accent"><h3>검증</h3><p class="small">두 문장에서 배의 코사인 유사도는 1.00에서 <b>0.22</b>로 낮아진다. 같은 토큰이 서로 다른 의미를 갖게 되었다</p></div></div>
+</section>
+<section class="slide " data-notes="약 3분. 크기를 바꾸기 전에 비율이 어떻게 변할지 한 명에게 묻는다. 커다란은 두 축에 같은 성분을 가지므로 배를 어느 한쪽으로 끌지 못한다.">
+<div class="kicker">실험</div>
+<h2>참조하는 단어에 따라 벡터가 이동하는 모습</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><svg id="cMap" viewBox="0 0 470 430" width="100%" role="img" aria-label="배 벡터의 이동"></svg></div><div class="col" style="flex:1"><div class="btns" id="cBtns"></div><div style="height:12px"></div><label class="sl"><span>단어 벡터의 크기</span><input type="range" id="cS" min="0" max="4" step="0.1" value="3" aria-label="단어 벡터의 크기"><b id="cSV"></b></label><div id="cB" style="margin-top:12px;"></div><p class="mid" style="margin-top:16px">배의 새 벡터 = <b id="cO"></b></p></div></div>
+</section>
+<section class="slide " data-notes="약 4분. 앞의 손계산은 마지막 행에 해당한다. 세 행은 서로의 결과를 기다리지 않으므로 동시에 계산할 수 있다. 이 성질은 9차시에서 RNN과 비교할 때 결정적인 차이가 된다.">
+<div class="kicker">행렬 계산</div>
+<h2>모든 토큰의 결과를 한 번에 구한다</h2>
+<div class="player" id="mx" style="margin-top:0px"></div>
+</section>
+<section class="slide " data-notes="약 3분. 슬라이더로 차원을 키우며 왼쪽 막대가 하나로 쏠리는 것을 확인한다. 표준화와 같은 발상이다. 학습이 어려워지는 이유는 softmax가 포화되면 기울기가 거의 0이 되기 때문이며 12차시에서 다시 다룬다.">
+<div class="kicker">√d<sub>k</sub>로 나누는 이유</div>
+<h2>차원이 커지면 점수의 분산도 커진다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><label class="sl"><span>차원 d<sub>k</sub></span><input type="range" id="kD" min="1" max="512" step="1" value="64" aria-label="차원 dk"><b id="kDV"></b></label><div id="kB" style="margin-top:10px;"></div></div><div class="col" style="flex:1"><div class="col box "><h3>원인</h3><p class="small">성분이 평균 0, 분산 1인 두 벡터의 내적은 <b>분산이 d<sub>k</sub></b>다. d<sub>k</sub>개의 항을 더하기 때문이다</p></div><div style="height:14px"></div><div class="col box "><h3>문제</h3><p class="small">점수 차이가 커지면 softmax가 <b>하나에만 1에 가까운 비율</b>을 주고, 다른 토큰은 참조하지 못한다. 학습도 어려워진다</p></div><div style="height:14px"></div><div class="col box accent"><h3>해결</h3><p class="small">표준편차 √d<sub>k</sub>로 나누어 분산을 1로 되돌린다</p></div></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 학습되는 가중치와 계산되는 비율을 구분하게 한다. 둘을 혼동하기 쉽다. 긴 문장에서 비용이 얼마나 늘어나는지는 6차시에서 계산한다.">
+<div class="kicker">구현</div>
+<h2>식을 그대로 옮긴 의사코드</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1.35"><pre style="margin-top:0px"><b>def</b> attention(X, WQ, WK, WV):   <i># X: n × d</i>
+    Q, K, V = X @ WQ, X @ WK, X @ WV
+    S = Q @ K.T / sqrt(dk)      <i># n × n</i>
+    A = softmax(S, axis=-1)     <i># 행의 합 1</i>
+    <b>return</b> A @ V                <i># n × dv</i></pre><p class="mid" style="margin-top:20px">@는 행렬곱이다. 반복문이 없으므로 GPU가 행렬곱 세 번으로 처리한다</p></div><div class="col" style="flex:1"><div class="col box accent"><h3>학습되는 값</h3><p class="small">W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>의 원소뿐이다. <b>비율 A는 저장되지 않고</b> 입력이 들어올 때마다 새로 계산된다</p></div><div style="height:14px"></div><div class="col box "><h3>문장 길이</h3><p class="small">식 어디에도 n이 고정되어 있지 않다. <b>길이가 다른 문장</b>에 같은 가중치를 쓴다</p></div></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 상관과 인과의 구분이다. 경보가 울린 이유를 사용자에게 설명해야 할 때 비율만 보여 주면 어떤 오해가 생길지 한 명에게 묻는다.">
+<div class="kicker">해석의 한계</div>
+<h2>참조 비율이 곧 판단의 이유는 아니다</h2>
+<div class="row" style="margin-top:0px;"><div class="col box "><h3>관찰할 수 있는 것</h3><p class="small">토큰마다 어느 위치를 많이 참조했는지 표로 볼 수 있다. 오류를 찾을 때 <b>단서</b>가 된다</p></div><div class="col box accent"><h3>단정할 수 없는 것</h3><p class="small">비율이 높다고 그 토큰이 <b>원인</b>이라고 말할 수 없다. 비율이 달라도 같은 출력이 나올 수 있다</p></div></div><div class="box accent" style="margin-top:30px"><p class="mid">검증하려면 해당 입력을 <b>제거하거나 바꾸어</b> 출력이 실제로 달라지는지 확인한다</p></div><p class="small" style="margin-top:24px">연구에서도 attention을 설명으로 볼 수 있는지를 두고 논쟁이 있었다 (Attention is not Explanation, 2019 등)</p>
+</section>
+<section class="slide " data-notes="약 3분. 온도 하강의 원인이 세 시간 전의 창 열림일 수 있다. 직전 기록만 보는 규칙으로는 찾기 어렵다는 점을 한 명에게 설명하게 한다. 사진 조각을 토큰으로 쓰는 예는 9차시에 나온다.">
+<div class="kicker">IoT 적용</div>
+<h2>토큰은 단어가 아니어도 된다</h2>
+<div class="gcap">새벽 5시 기록이 앞의 기록을 참조하는 비율 (예시)</div><table class="tight" style="margin-top:0px"><tr><th>시각</th><th>기록</th><th class="num">참조 비율</th></tr><tr><td>어제 12시</td><td>14℃, 맑음</td><td class="num">5%</td></tr><tr><td>어제 18시</td><td>8℃, 창 닫힘</td><td class="num">10%</td></tr><tr class="hi"><td>새벽 2시</td><td><b>창 열림 감지</b></td><td class="num"><b>30%</b></td></tr><tr class="hi"><td>새벽 4시</td><td><b>1℃, 급격한 하강</b></td><td class="num"><b>40%</b></td></tr><tr><td>새벽 5시</td><td>−1℃ (현재)</td><td class="num">15%</td></tr></table><div class="row" style="margin-top:22px;"><div class="col box "><h3>일반화</h3><p class="small">벡터로 표현할 수 있으면 센서 기록도 토큰이 된다</p></div><div class="col box accent"><h3>장점</h3><p class="small">중요한 사건이 <b>얼마나 오래전에</b> 있었는지와 상관없이 직접 참조한다</p></div></div>
+</section>
+<section class="slide " data-notes="약 2분. 마지막 문제의 답이 다음 차시로 이어진다.">
+<div class="kicker">확인 문제</div>
+<h2>배운 내용을 적용해 보자</h2>
+<table class="qa" style="margin-top:0px"><tr><th>문제</th><th>풀이 (클릭하면 보인다)</th></tr><tr><td><b>1.</b> 토큰이 5개, d<sub>k</sub> = 64이면 Q Kᵀ의 크기는?</td><td><span class="reveal" onclick="this.classList.add('shown')">(5 × 64)(64 × 5) = <b>5 × 5</b></span></td></tr><tr><td><b>2.</b> 모든 점수가 같으면 출력은 무엇이 되는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">비율이 모두 1/n이므로 <b>V의 평균</b>이 된다</span></td></tr><tr><td><b>3.</b> 문장 안에서 토큰의 순서를 바꾸면 배의 결과가 달라지는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">식에 위치가 없으므로 <b>달라지지 않는다</b>. 순서를 따로 알려 주어야 하며 5차시에서 해결한다</span></td></tr></table>
+</section>
+<section class="slide" data-notes="약 1분."><div class="center"><div class="kicker">4차시 정리</div><div class="big-q" style="font-size:48px">Attention은 <span class="hl">내적으로 관련도</span>를 구하고<br><span class="hl">그 비율로 내용을 섞어</span> 문맥을 반영한다</div><p class="sub" style="margin-top:32px">그러나 순서를 모르고, 한 가지 관점만 가진다. 무엇을 더해야 언어 모델이 되는가? → 5차시</p></div></section>
+
+</div></div>
+<script src="../../assets/deck.js?v=1"></script>
+<script>
+const ARC={full:{last:'가득 찼다',w:[8,14,58,12,8]},empty:{last:'텅 비었다',w:[58,14,8,12,8]}};
+function drawArcs(k){const words=['병의','물을','컵에','따랐더니',ARC[k].last],xs=[90,290,490,710,980],w=ARC[k].w,max=Math.max(...w);let h='';
+  xs.forEach((x,i)=>{const on=w[i]===max,c=on?'#e8772e':'#9db4d8';if(i<4)h+='<path d="M980 250 Q'+(x+980)/2+' '+(250-(980-x)*.5)+' '+x+' 250" fill="none" stroke="'+c+'" stroke-width="'+(w[i]/3.2).toFixed(1)+'" stroke-linecap="round" opacity="'+(on?1:.75)+'"/>';
+   h+='<rect x="'+(x-80)+'" y="258" width="160" height="50" rx="10" fill="'+(i===4?'#1b2333':on?'#fdf0e6':'#f6f7f9')+'" stroke="'+(i===4?'#1b2333':on?'#e8772e':'#e3e7ee')+'" stroke-width="2"/><text x="'+x+'" y="292" text-anchor="middle" font-size="26" font-weight="700" fill="'+(i===4?'#fff':'#1b2333')+'">'+words[i]+'</text><text x="'+x+'" y="342" text-anchor="middle" font-size="24" font-weight="700" fill="'+(on?'#e8772e':'#5b6577')+'">'+w[i]+'%'+(i===4?' (자신)':'')+'</text>';});
+  $('arcs').innerHTML=h;$('aFull').classList.toggle('ghost',k!=='full');$('aEmpty').classList.toggle('ghost',k!=='empty');}
+$('aFull').onclick=()=>drawArcs('full');$('aEmpty').onclick=()=>drawArcs('empty');drawArcs('full');
+const CW={'달콤한':[1,0],'바다의':[0,1],'커다란':[.5,.5]};let cw='달콤한';
+$('cBtns').innerHTML=Object.keys(CW).map(k=>'<button class="btn ghost" data-w="'+k+'">저 '+k+' 배</button>').join('');
+document.querySelectorAll('#cBtns button').forEach(b=>b.onclick=()=>{cw=b.dataset.w;drawC();});
+function drawC(){const s=+$('cS').value,v=[[0,0],CW[cw].map(x=>x*s),[1,1]],p=softmax(v.map(k=>k[0]+k[1])),o=[0,1].map(j=>p.reduce((a,x,i)=>a+x*v[i][j],0)),n=['저',cw,'배'];
+  $('cSV').textContent=s.toFixed(1);$('cO').textContent='('+fx(o[0])+', '+fx(o[1])+')';document.querySelectorAll('#cBtns button').forEach(b=>b.classList.toggle('ghost',b.dataset.w!==cw));
+  $('cB').innerHTML='<div class="gcap">배가 참조하는 비율</div>'+bars(n.map((x,i)=>[x,p[i]*100,Math.round(p[i]*100)+'%']),90);
+  const X=a=>60+a*92,Y=a=>380-a*88,dot=(q,c,r)=>'<circle cx="'+X(q[0])+'" cy="'+Y(q[1])+'" r="'+r+'" fill="'+c+'"/>',lab=(q,t,dx,dy,c)=>'<text x="'+(X(q[0])+dx)+'" y="'+(Y(q[1])+dy)+'" font-size="21" font-weight="700" fill="'+c+'">'+t+'</text>';
+  let g='<g stroke="#9aa3b2" stroke-width="2"><line x1="60" y1="380" x2="460" y2="380"/><line x1="60" y1="380" x2="60" y2="10"/></g><text x="370" y="428" font-size="18" fill="#5b6577">과일 성분</text><text x="72" y="22" font-size="18" fill="#5b6577">탈것 성분</text>';
+  g+=dot(v[1],'#2f6fde',9)+lab(v[1],cw,cw==='달콤한'?-30:16,cw==='달콤한'?30:6,'#2f6fde')+'<line x1="'+X(1)+'" y1="'+Y(1)+'" x2="'+X(o[0])+'" y2="'+Y(o[1])+'" stroke="#e8772e" stroke-width="4" stroke-dasharray="7 6"/>'+dot([1,1],'#c3cad6',10)+lab([1,1],'임베딩',-84,6,'#8a93a3')+dot(o,'#e8772e',12)+lab(o,'새 벡터',16,cw==='커다란'?28:-16,'#e8772e');$('cMap').innerHTML=g;}
+on(['cS'],drawC);
+(function(){const X=[[0,0],[3,0],[1,1]],n=['저','달콤한','배'],S=X.map(a=>X.map(b=>a[0]*b[0]+a[1]*b[1])),A=S.map(r=>softmax(r)),O=A.map(r=>[0,1].map(j=>r.reduce((s,w,i)=>s+w*X[i][j],0)));
+  const M=(t,m,d,f,w=70)=>'<div><div class="gcap">'+t+'</div><div class="gridn" style="grid-template-columns:repeat('+m[0].length+','+w+'px)">'+m.map((r,i)=>r.map(v=>{const o=f?f(v):0;return '<i style="background:rgba(232,119,46,'+o.toFixed(2)+')'+(o?';color:#1b2333':'')+'">'+fx(v,d)+'</i>';}).join('')).join('')+'</div></div>';
+  const N='<div style="display:grid;gap:4px;font-size:22px;font-weight:700;padding-top:36px">'+n.map(w=>'<div style="height:50px;line-height:50px;text-align:right">'+w+'</div>').join('')+'</div>',R=(...a)=>'<div style="display:flex;gap:26px;align-items:flex-start">'+N+a.join('')+'</div>',op=t=>'<div class="stat" style="padding-top:88px">'+t+'</div>';
+  const x=M('X (3 × 2)',X,0,null,56);
+  player('mx',[[R(x),'입력은 토큰 세 개의 벡터를 쌓은 3 × 2 행렬이다. 여기서는 Q = K = V = X로 둔다.'],
+   [R(x,op('→'),M('점수 X Xᵀ (3 × 3)',S,0,v=>v/12)),'모든 토큰 쌍의 내적을 구한다. i행 j열은 <b>i번 토큰이 j번 토큰을 얼마나 참조할지</b>의 점수다.'],
+   [R(x,op('→'),M('점수',S,0,v=>v/12),op('→'),M('비율 A (행의 합 = 1)',A,2,v=>v*.9,76)),'행마다 softmax를 적용한다. "저"는 모든 점수가 0이므로 세 토큰을 똑같이 참조한다.'],
+   [R(x,op('→'),M('비율 A',A,2,v=>v*.9,76),op('→'),M('결과 A X (3 × 2)',O,2,null,76)),'비율로 V를 섞는다. 마지막 행 <b>('+fx(O[2][0])+', '+fx(O[2][1])+')</b>이 손계산으로 구한 배의 새 벡터다.']],{h:210,ms:2000});})();
+const KR=[.9,-.4,.2,-1.1,1.3,-.2,.5,-.7];
+on(['kD'],()=>{const d=+$('kD').value,a=softmax(KR.map(x=>x*Math.sqrt(d))),b=softmax(KR);$('kDV').textContent=d;const f=p=>'<div style="display:flex;gap:8px;align-items:flex-end;height:130px;border-bottom:2px solid #9aa3b2">'+p.map(v=>'<div style="flex:1;height:'+Math.max(2,v*128)+'px;background:var(--accent);border-radius:5px 5px 0 0;transition:height .2s"></div>').join('')+'</div>';
+  $('kB').innerHTML='<div class="gcap">나누지 않은 경우: 가장 큰 비율 '+(Math.max(...a)*100).toFixed(0)+'%</div>'+f(a)+'<div class="gcap" style="margin-top:22px">√d로 나눈 경우: 가장 큰 비율 '+(Math.max(...b)*100).toFixed(0)+'%</div>'+f(b);});
+</script>
+</body>
+</html>
