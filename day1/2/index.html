@@ -3,66 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2차시 임베딩과 벡터 공간 · ChatGPT 분해하기</title>
+<title>1일차 2차시 임베딩과 벡터 공간 · ChatGPT 분해하기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="../../assets/deck.css?v=1">
+<link rel="stylesheet" href="../../assets/deck.css?v=2">
 </head>
-<body data-foot="ChatGPT 분해하기 · 2차시 임베딩과 벡터 공간" data-next="../../day1/3/">
+<body data-foot="ChatGPT 분해하기 · 1일차 2차시 임베딩과 벡터 공간" data-next="../../day1/3/">
 <div id="progress"></div>
 <div id="stage"><div id="deck">
-<section class="slide title" data-notes="약 1분. 1차시에서 문장을 정수열로 바꾸었다. 이번에는 그 정수를 벡터로 바꾼다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 1일차 2교시 · 50분</div><h1><small>2차시</small>임베딩과 벡터 공간</h1><p style="margin-top:26px;font-size:30px">정수는 어떻게 의미를 표현하는 벡터가 되는가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 8일 (금)</p></div></section>
+<section class="slide title" data-notes="약 1분. 1일 1차시에서 문장을 정수열로 바꾸었다. 이번에는 그 정수를 벡터로 바꾼다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 50분</div><h1><small>1일차 2차시</small>임베딩과 벡터 공간</h1><p style="margin-top:26px;font-size:30px">정수는 어떻게 의미를 표현하는 벡터가 되는가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 8일 (금)</p></div></section>
 <section class="slide " data-notes="약 1분. 열두 차시 가운데 현재 위치를 확인한다. 회색은 이미 다룬 차시다.">
 <div class="kicker">1일차의 질문</div>
 <h2>질문을 입력하면 ChatGPT는 어떻게 답을 생성하는가?</h2>
-<div class="map"><div class="md cur"><b>1일차</b><small>1/8 금</small></div><div class="mc done"><small>1차시</small><b>토큰화</b></div><div class="mc cur"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc"><small>3차시</small><b>확률분포와 생성</b></div><div class="md"><b>2일차</b><small>1/11 월</small></div><div class="mc"><small>4차시</small><b>Attention</b></div><div class="mc"><small>5차시</small><b>Transformer 블록</b></div><div class="mc"><small>6차시</small><b>규모와 추론 비용</b></div><div class="md"><b>3일차</b><small>1/12 화</small></div><div class="mc"><small>7차시</small><b>합성곱 신경망(CNN)</b></div><div class="mc"><small>8차시</small><b>순환 신경망(RNN)</b></div><div class="mc"><small>9차시</small><b>Attention으로의 전환과 ViT</b></div><div class="md"><b>4일차</b><small>1/13 수</small></div><div class="mc"><small>10차시</small><b>신경망과 손실함수</b></div><div class="mc"><small>11차시</small><b>경사하강법과 역전파</b></div><div class="mc"><small>12차시</small><b>대규모 학습과 시스템 적용</b></div></div>
+<div class="map"><div class="md cur"><b>1일차</b><small>1/8 금</small></div><div class="mc done"><small>1차시</small><b>토큰화</b></div><div class="mc cur"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc"><small>3차시</small><b>확률분포와 생성</b></div><div class="md"><b>2일차</b><small>1/11 월</small></div><div class="mc"><small>1차시</small><b>어텐션(Attention)</b></div><div class="mc"><small>2차시</small><b>Transformer 블록</b></div><div class="mc"><small>3차시</small><b>규모와 추론 비용</b></div><div class="md"><b>3일차</b><small>1/12 화</small></div><div class="mc"><small>1차시</small><b>컨볼루션 신경망(CNN)</b></div><div class="mc"><small>2차시</small><b>순환 신경망(RNN)</b></div><div class="mc"><small>3차시</small><b>어텐션으로의 전환과 ViT</b></div><div class="md"><b>4일차</b><small>1/13 수</small></div><div class="mc"><small>1차시</small><b>신경망과 손실함수</b></div><div class="mc"><small>2차시</small><b>경사하강법과 역전파</b></div><div class="mc"><small>3차시</small><b>대규모 학습</b></div></div>
 </section>
-<section class="slide " data-notes="약 1분. 아래 줄은 이번 차시의 진행 순서다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
+<section class="slide " data-notes="약 1분. 아래 표는 이번 차시의 진행 순서이며, 단계마다 답할 질문을 적었다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
 <div class="kicker">학습 목표</div>
-<h2>이번 차시를 마치면 할 수 있어야 하는 일</h2>
-<ol class="goals"><li>원-핫 벡터와 임베딩의 차이를 설명하고 임베딩 행렬의 크기를 계산한다</li><li>내적과 코사인 유사도를 계산하고 기하적으로 해석한다</li><li>벡터 유사도를 이용한 탐색의 원리와 비용을 설명한다</li></ol><div class="parts"><span>원-핫 벡터</span><span>임베딩 행렬</span><span>분포 가설</span><span>코사인 유사도</span><span>최근접 탐색</span><span>IoT 적용</span></div>
+<h2>이번 차시의 학습 목표와 오늘의 순서</h2>
+<ol class="goals"><li>원-핫 벡터와 임베딩의 차이를 설명하고 임베딩 행렬의 크기를 계산한다</li><li>내적과 코사인 유사도를 계산하고 기하적으로 해석한다</li><li>벡터 유사도를 이용한 탐색의 원리와 비용을 설명한다</li></ol><div class="gcap" style="margin:26px 0 12px">오늘의 순서</div><div class="ord"><div><b>1</b><p><strong>원-핫 벡터</strong><br>번호를 벡터로 바꾸는 가장 단순한 방법은?</p></div><div><b>2</b><p><strong>임베딩 행렬</strong><br>짧은 벡터는 어디에 저장하는가?</p></div><div><b>3</b><p><strong>분포 가설</strong><br>의미가 비슷하다는 것을 무엇으로 아는가?</p></div><div><b>4</b><p><strong>코사인 유사도</strong><br>두 벡터가 비슷한 정도를 어떻게 계산하는가?</p></div><div><b>5</b><p><strong>최근접 탐색</strong><br>가까운 단어를 어떻게 찾는가?</p></div><div><b>6</b><p><strong>의미 공간과 한계</strong><br>벡터 하나로 충분한가?</p></div></div>
 </section>
-<section class="slide " data-notes="약 2분. 1차시 마지막 질문으로 시작한다. 번호의 순서가 무엇을 뜻하는지 한 명에게 묻는다. 답: BPE에서 병합된 순서일 뿐이다.">
+<section class="slide " data-notes="약 2분. 1일 1차시 마지막 질문으로 시작한다. 번호의 순서가 무엇을 뜻하는지 한 명에게 묻는다. 답: BPE에서 병합된 순서일 뿐이다.">
 <div class="kicker">출발점</div>
-<h2>토큰 번호는 이름표일 뿐, 수량이 아니다</h2>
+<h2>토큰 번호의 크기와 차이에는 의미가 없다</h2>
 <div class="row" style="margin-top:0px;"><div class="col box "><h3>번호의 차이</h3><p class="small">마침표 13번과 영문 I 40번은 번호가 가깝다. 그러나 <b>의미는 관련이 없다</b></p></div><div class="col box "><h3>번호의 크기</h3><p class="small">제주(197150번)가 I(40번)보다 <b>크다</b>는 말은 성립하지 않는다</p></div><div class="col box "><h3>번호의 연산</h3><p class="small">두 번호를 더하거나 평균 내도 <b>해석할 수 없다</b></p></div></div><div class="box accent" style="margin-top:34px"><p class="mid">신경망은 덧셈과 곱셈으로 계산한다. 따라서 <b>연산 결과가 의미를 갖는 표현</b>이 필요하다</p></div><p class="small" style="margin-top:22px">통계학의 명목형 자료와 같다. 우편번호를 평균 내지 않는 것과 같은 이유다</p>
 </section>
 <section class="slide " data-notes="약 3분. 고양이와 강아지의 내적을 한 명에게 계산하게 한다. 모든 토큰이 서로 같은 거리에 있다는 결론까지 이끌어 낸다.">
 <div class="kicker">원-핫 벡터</div>
-<h2>가장 단순한 벡터 표현과 그 한계</h2>
+<h2>원-핫 벡터는 토큰 사이의 유사성을 표현하지 못한다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><div class="gcap">어휘가 {고양이, 강아지, 자동차, 제주, 바다}일 때</div><table class="tight" style="margin-top:0px"><tr><th>토큰</th><th>원-핫 벡터</th></tr><tr><td>고양이</td><td>(1, 0, 0, 0, 0)</td></tr><tr><td>강아지</td><td>(0, 1, 0, 0, 0)</td></tr><tr><td>자동차</td><td>(0, 0, 1, 0, 0)</td></tr></table></div><div class="col" style="flex:1"><div class="col box "><h3>차원</h3><p class="small">벡터의 길이가 어휘 크기와 같다. GPT-4o라면 <b>약 20만 차원</b>이고 값은 하나만 1이다</p></div><div style="height:14px"></div><div class="col box accent"><h3>관계</h3><p class="small">서로 다른 두 토큰의 내적은 <b>항상 0</b>이다. 고양이와 강아지의 관계도, 고양이와 자동차의 관계도 똑같다</p></div></div></div><p class="mid" style="margin-top:22px">크기 비교라는 잘못된 의미는 없앴지만, <b>유사성이라는 올바른 의미도 담지 못한다</b></p>
 </section>
 <section class="slide " data-notes="약 3분. 단계를 넘기며 곱셈이 행 선택과 같아지는 과정을 확인한다. 값은 예시로 정한 것이다. 곱셈이면 O(|V| × d), 색인이면 O(d)라는 비용 차이를 한 명에게 묻는다.">
 <div class="kicker">임베딩</div>
-<h2>행렬에서 한 행을 꺼내는 연산이다</h2>
+<h2>임베딩은 행렬에서 한 행을 읽는 연산이다</h2>
 <div class="player" id="emb" style="margin-top:0px"></div><p class="mid" style="margin-top:14px">임베딩 행렬 E는 <b>|V|개의 행과 d개의 열</b>을 가진다. 원-핫 벡터에 E를 곱한 결과는 해당 행을 읽은 결과와 같으므로, 실제로는 곱하지 않고 <b>배열처럼 색인</b>한다</p>
 </section>
 <section class="slide " data-notes="약 2분. 50,257 × 768 = 38,597,376. GPT-2 small 전체는 124,439,808개다. 작은 모델일수록 임베딩이 차지하는 비중이 크다는 점을 짚는다.">
 <div class="kicker">임베딩 행렬의 규모</div>
-<h2>얼마나 큰 표인가?</h2>
+<h2>임베딩 행렬의 크기는 어휘 크기와 차원의 곱이다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1.3"><table class="tight" style="margin-top:0px"><tr><th></th><th class="num">GPT-2 small</th><th class="num">GPT-3</th></tr><tr><td>어휘 크기 |V|</td><td class="num">50,257</td><td class="num">50,257</td></tr><tr><td>벡터 차원 d</td><td class="num">768</td><td class="num">12,288</td></tr><tr class="hi"><td>원소 수 |V| × d</td><td class="num"><b>약 3,860만</b></td><td class="num"><b>약 6억 1,800만</b></td></tr><tr><td>전체 가중치 중 비중</td><td class="num">약 31%</td><td class="num">약 0.35%</td></tr></table></div><div class="col" style="flex:1"><pre style="margin-top:0px">E = 배열(V, d)
 <b>def</b> embed(ids):
     <b>return</b> [E[i] <b>for</b> i <b>in</b> ids]
 
-<i># 토큰 n개 → n × d 행렬</i></pre></div></div><div class="box accent" style="margin-top:30px"><p class="mid">길이 n인 정수열은 <b>n × d 행렬 X</b>가 된다. 이후 모든 계산은 이 행렬 위에서 이루어진다</p></div><p class="small" style="margin-top:22px">행렬의 원소는 사람이 정하지 않는다. 처음에는 난수로 채우고 학습으로 조정한다(11차시)</p>
+<i># 토큰 n개 → n × d 행렬</i></pre></div></div><div class="box accent" style="margin-top:30px"><p class="mid">길이 n인 정수열은 <b>n × d 행렬 X</b>가 된다. 이후 모든 계산은 이 행렬 위에서 이루어진다</p></div><p class="small" style="margin-top:22px">행렬의 원소는 사람이 정하지 않는다. 처음에는 난수로 채우고 학습으로 조정한다(4일 2차시)</p>
 </section>
 <section class="slide " data-notes="약 3분. 의미를 사전 없이 얻는 방법이다. 처음 보는 단어의 뜻을 문맥으로 짐작한 경험을 한 명에게 묻는다. 인용은 You shall know a word by the company it keeps를 옮긴 것이다. 여기서 만든 세 벡터를 손계산에 그대로 쓴다.">
 <div class="kicker">분포 가설</div>
 <h2>비슷한 문맥에 나타나는 단어는 의미도 비슷하다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1.1"><div class="gcap">주변에 함께 나타난 횟수 (예시 말뭉치)</div><table class="tight" style="margin-top:0px"><tr><th>단어</th><th class="num">먹이</th><th class="num">작다</th><th class="num">달리다</th></tr><tr><td>고양이</td><td class="num">3</td><td class="num">2</td><td class="num">0</td></tr><tr><td>강아지</td><td class="num">3</td><td class="num">3</td><td class="num">1</td></tr><tr><td>자동차</td><td class="num">0</td><td class="num">1</td><td class="num">3</td></tr></table></div><div class="col" style="flex:1"><div class="col box "><h3>관찰</h3><p class="small">고양이와 강아지는 <b>같은 단어들과</b> 함께 나타난다. 자동차는 그렇지 않다</p></div><div style="height:14px"></div><div class="col box accent"><h3>표현</h3><p class="small">각 행을 그대로 벡터로 읽으면 의미의 유사성이 <b>숫자의 유사성</b>으로 바뀐다</p></div></div></div><div class="box accent" style="margin-top:28px"><p class="mid">"단어의 의미는 함께 쓰이는 단어를 보면 알 수 있다" (J. R. Firth, 1957)</p></div><p class="small" style="margin-top:22px">실제 모델은 횟수를 세지 않는다. 다음 토큰을 예측하도록 학습하는 과정에서 같은 성질의 벡터가 만들어진다</p>
 </section>
-<section class="slide " data-notes="약 3분. 내적은 4차시 attention, 7차시 합성곱, 10차시 뉴런에서 계속 등장하는 기본 연산이라고 예고한다.">
+<section class="slide " data-notes="약 3분. 내적은 2일 1차시 어텐션, 3일 1차시 컨볼루션, 4일 1차시 뉴런에서 계속 등장하는 기본 연산이라고 예고한다.">
 <div class="kicker">내적</div>
-<h2>두 벡터가 같은 성분을 함께 크게 가질수록 커진다</h2>
+<h2>내적은 두 벡터가 같은 성분에서 함께 클수록 커진다</h2>
 <div class="formula" style="font-size:38px;margin-top:0px"><i>a</i> · <i>b</i> = <i>a</i><sub>1</sub><i>b</i><sub>1</sub> + <i>a</i><sub>2</sub><i>b</i><sub>2</sub> + … + <i>a</i><sub>d</sub><i>b</i><sub>d</sub> = ‖<i>a</i>‖ ‖<i>b</i>‖ cos θ</div><div class="row" style="margin-top:24px;"><div class="col box "><h3>대수적 의미</h3><p class="small">같은 자리끼리 곱해 더한다. 연산량은 <b>O(d)</b>다</p></div><div class="col box "><h3>기하적 의미</h3><p class="small">두 벡터의 길이와 사잇각으로 정해진다. 직각이면 <b>0</b>이다</p></div><div class="col box accent"><h3>약점</h3><p class="small">방향이 같아도 <b>벡터가 길면</b> 값이 커진다</p></div></div><p class="mid" style="margin-top:22px">빈도가 높은 단어의 벡터가 길어지면, 관련이 없는 단어와도 내적이 커질 수 있다. 길이의 영향을 제거할 필요가 있다</p>
 </section>
-<section class="slide " data-notes="약 3분. 거리와 유사도 가운데 무엇을 쓸지는 길이에 의미가 있느냐에 달려 있다. 센서 값처럼 크기가 중요한 경우에는 거리를 쓴다. 뒤의 IoT 예에서 다시 확인한다.">
+<section class="slide " data-notes="약 3분. 거리와 유사도 가운데 무엇을 쓸지는 길이에 의미가 있느냐에 달려 있다. 센서 값처럼 크기가 중요한 경우에는 거리를 쓴다. 뒤의 응용 예에서 다시 확인한다.">
 <div class="kicker">코사인 유사도</div>
-<h2>길이로 나누어 방향만 비교한다</h2>
+<h2>코사인 유사도는 길이의 영향을 제거하고 방향만 비교한다</h2>
 <div class="formula" style="font-size:38px;margin-top:0px">cos(<i>a</i>, <i>b</i>) = <span class="frac"><span><i>a</i> · <i>b</i></span><span>‖<i>a</i>‖ ‖<i>b</i>‖</span></span>&nbsp;&nbsp;&nbsp;&nbsp; ‖<i>a</i>‖ = √(<i>a</i><sub>1</sub>² + … + <i>a</i><sub>d</sub>²)</div><table class="tight" style="margin-top:20px"><tr><th>값</th><th>기하적 의미</th><th>해석</th></tr><tr><td>1</td><td>같은 방향</td><td>문맥이 매우 비슷하다</td></tr><tr><td>0</td><td>직각</td><td>관련이 없다</td></tr><tr><td>−1</td><td>반대 방향</td><td>서로 반대되는 성향이다</td></tr></table><div class="row" style="margin-top:22px;"><div class="col box "><h3>예</h3><p class="small">(1, 1)과 (3, 3)은 유클리드 거리로 2.83만큼 떨어져 있지만 코사인 유사도는 <b>1</b>이다</p></div><div class="col box accent"><h3>구현</h3><p class="small">모든 벡터를 미리 길이 1로 정규화해 두면 <b>내적만으로</b> 코사인 유사도를 얻는다</p></div></div>
 </section>
 <section class="slide " data-notes="약 3분. 화살표 끝을 끌어 움직인다. 먼저 한 명에게 a를 두 배로 늘리면 두 값이 어떻게 달라질지 예측하게 한다. 내적은 두 배, 코사인은 그대로다. 이어서 코사인을 0으로, 음수로 만들어 보게 한다.">
 <div class="kicker">실험</div>
-<h2>벡터를 직접 움직여 관계를 확인한다</h2>
+<h2>벡터의 길이와 방향이 두 값에 미치는 영향</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1.1"><svg id="vs" viewBox="0 0 520 430" width="100%" role="img" aria-label="끌어서 움직이는 두 벡터"></svg></div><div class="col" style="flex:1"><div id="vo" style="margin-top:0px;"></div></div></div>
 </section>
 <section class="slide " data-notes="약 7분. 첫 쌍은 칠판에서 함께 푼다. 내적, 길이, 나눗셈을 한 명씩 차례로 묻는다. 나머지는 각자 2분 계산한 뒤 답을 묻는다. 심화 예: (3, 1, 0)이면 약 0.96이다.">
@@ -70,31 +70,31 @@
 <h2>세 단어의 코사인 유사도를 구하라</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><table class="tight" style="margin-top:0px"><tr><th>단어</th><th>벡터</th><th>길이</th></tr><tr><td>고양이</td><td>(3, 2, 0)</td><td>√13 ≈ 3.61</td></tr><tr><td>강아지</td><td>(3, 3, 1)</td><td>√19 ≈ 4.36</td></tr><tr><td>자동차</td><td>(0, 1, 3)</td><td>√10 ≈ 3.16</td></tr></table></div><div class="col" style="flex:1.5"><table class="tight" style="margin-top:0px"><tr><th>쌍</th><th>내적</th><th>코사인 유사도</th></tr><tr><td>고양이 – 강아지</td><td><span class="reveal" onclick="this.classList.add('shown')">9 + 6 + 0 = 15</span></td><td><span class="reveal" onclick="this.classList.add('shown')">15 ÷ 15.7 ≈ <b>0.95</b></span></td></tr><tr><td>강아지 – 자동차</td><td><span class="reveal" onclick="this.classList.add('shown')">0 + 3 + 3 = 6</span></td><td><span class="reveal" onclick="this.classList.add('shown')">6 ÷ 13.8 ≈ <b>0.44</b></span></td></tr><tr><td>고양이 – 자동차</td><td><span class="reveal" onclick="this.classList.add('shown')">0 + 2 + 0 = 2</span></td><td><span class="reveal" onclick="this.classList.add('shown')">2 ÷ 11.4 ≈ <b>0.18</b></span></td></tr></table></div></div><p class="mid" style="margin-top:30px">절차: ① 내적 → ② 각 벡터의 길이 → ③ 내적 ÷ 두 길이의 곱</p><p class="small" style="margin-top:22px">심화: 고양이와의 유사도가 0.95보다 큰 벡터 (x, y, z)를 하나 제시하라. 단, 고양이 벡터의 상수배는 제외한다</p>
 </section>
-<section class="slide " data-notes="약 3분. 질의를 바꾸기 전에 1위와 2위를 한 명에게 예측하게 한다. 배는 과일과 선박의 뜻이 섞여 중간 값을 갖는다는 점을 눈여겨보게 한다. 벡터 값은 수업용이다.">
+<section class="slide " data-notes="약 3분. 질의를 바꾸기 전에 1위와 2위를 한 명에게 예측하게 한다. 배는 과일과 선박의 뜻이 벡터 하나에 함께 담겨 중간 값을 갖는다는 점을 눈여겨보게 한다. 벡터 값은 수업용이다.">
 <div class="kicker">최근접 탐색</div>
-<h2>질의 벡터와 가장 가까운 벡터를 찾는다</h2>
+<h2>유사도가 큰 순서로 정렬하면 가까운 단어를 찾을 수 있다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><div class="gcap">질의를 선택한다</div><div id="nq" style="margin-top:0px;"></div><p class="small" style="margin-top:18px">모든 항목과 코사인 유사도를 계산한 뒤 큰 순서로 정렬한다. 축은 [생물, 탈것, 장소]로 둔 예시다</p></div><div class="col" style="flex:1.5"><div id="no" style="margin-top:0px;"></div></div></div>
 </section>
 <section class="slide " data-notes="약 3분. 전체를 정렬하면 O(N log N)이지만 상위 k개만 필요하면 크기 k의 힙으로 줄일 수 있다. 해시 테이블로는 왜 안 되는지 한 명에게 묻는다. 답: 완전히 같은 값이 아니라 비슷한 값을 찾기 때문이다.">
 <div class="kicker">탐색의 비용</div>
-<h2>항목이 1억 개라면 어떻게 찾을 것인가?</h2>
+<h2>항목이 많으면 일부만 비교하는 근사 탐색을 사용한다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1.3"><pre style="margin-top:0px"><b>def</b> search(q, X, k):       <i># X: N × d</i>
     s = [dot(q, x) <b>for</b> x <b>in</b> X]  <i># O(N·d)</i>
     <b>return</b> top_k(s, k)     <i># 힙: O(N log k)</i></pre><p class="mid" style="margin-top:18px">N = 1억, d = 768이면 질의 한 번에 곱셈 <b>약 768억 번</b>이 필요하다</p></div><div class="col" style="flex:1"><div class="col box "><h3>근사 최근접 탐색(ANN)</h3><p class="small">정답을 조금 놓치더라도 <b>일부만 비교</b>한다</p></div><div style="height:12px"></div><div class="col box "><h3>군집 방식</h3><p class="small">벡터를 묶음으로 나누고 가까운 묶음만 탐색한다</p></div><div style="height:12px"></div><div class="col box "><h3>그래프 방식</h3><p class="small">가까운 이웃끼리 연결해 두고 따라간다 (HNSW)</p></div></div></div><div class="box accent" style="margin-top:24px"><p class="mid">정확도를 약간 포기하고 속도를 얻는 절충이다. <b>벡터 데이터베이스</b>가 이 기능을 제공한다</p></div>
 </section>
-<section class="slide " data-notes="약 3분. 항상 정확히 성립하는 법칙은 아니며, 계산할 때 입력한 세 단어는 후보에서 제외하는 것이 관례다. 채용이나 대출 심사에 임베딩을 쓸 때 어떤 문제가 생길지 한 명에게 묻는다.">
+<section class="slide " data-notes="약 3분. 서울과 북경 가운데 하나를 가리고 한 명에게 묻는다. 그림의 좌표는 관계를 보이기 위한 것이다. 항상 정확히 성립하는 법칙은 아니며, 계산할 때 입력한 세 단어는 후보에서 제외하는 것이 관례다.">
 <div class="kicker">의미 공간의 구조</div>
-<h2>방향에도 의미가 나타난다</h2>
-<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><svg viewBox="0 0 560 330" width="100%" role="img" aria-label="단어 벡터의 평행 관계"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8772e"/></marker></defs><g font-size="24" font-weight="700" fill="#1b2333"><circle cx="110" cy="250" r="7" fill="#2f6fde"/><text x="60" y="290">남자</text><circle cx="330" cy="280" r="7" fill="#2f6fde"/><text x="345" y="305">여자</text><circle cx="190" cy="80" r="7" fill="#2f6fde"/><text x="150" y="60">왕</text><circle cx="410" cy="110" r="7" fill="#2f6fde"/><text x="425" y="100">여왕</text></g><g stroke="#e8772e" stroke-width="4" marker-end="url(#ah)"><line x1="118" y1="251" x2="320" y2="279"/><line x1="198" y1="81" x2="400" y2="109"/></g><g stroke="#c3cad6" stroke-width="2" stroke-dasharray="6 6"><line x1="110" y1="250" x2="190" y2="80"/><line x1="330" y1="280" x2="410" y2="110"/></g></svg></div><div class="col" style="flex:1"><div class="formula" style="font-size:32px;margin-top:0px">왕 − 남자 + 여자 ≈ 여왕</div><div class="col box "><h3>해석</h3><p class="small">두 단어의 <b>차이 벡터</b>가 공통된 관계를 나타낸다 (word2vec, 2013)</p></div><div style="height:12px"></div><div class="col box accent"><h3>주의</h3><p class="small">말뭉치의 <b>사회적 편향</b>도 같은 방식으로 들어온다. 직업 단어가 특정 성별 쪽으로 기우는 사례가 보고되었다</p></div></div></div>
+<h2>두 단어의 차이 벡터가 관계를 나타낸다</h2>
+<svg viewBox="0 0 1120 320" width="100%" role="img" aria-label="단어 벡터의 평행 관계"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8772e"/></marker></defs><circle cx="130" cy="250" r="7" fill="#2f6fde"/><text x="130" y="284" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">남자</text><circle cx="310" cy="278" r="7" fill="#2f6fde"/><text x="310" y="312" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">여자</text><circle cx="180" cy="110" r="7" fill="#2f6fde"/><text x="180" y="94" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">왕</text><circle cx="360" cy="138" r="7" fill="#2f6fde"/><text x="360" y="122" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">여왕</text><line x1="139" y1="251" x2="300" y2="276" stroke="#e8772e" stroke-width="4" marker-end="url(#ah)"/><line x1="189" y1="111" x2="350" y2="136" stroke="#e8772e" stroke-width="4" marker-end="url(#ah)"/><line x1="130" y1="250" x2="180" y2="110" stroke="#c3cad6" stroke-width="2" stroke-dasharray="6 6"/><line x1="310" y1="278" x2="360" y2="138" stroke="#c3cad6" stroke-width="2" stroke-dasharray="6 6"/><text x="245" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#c95f1b">차이 벡터: 성별</text><circle cx="710" cy="250" r="7" fill="#2f6fde"/><text x="710" y="284" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">대한민국</text><circle cx="890" cy="278" r="7" fill="#2f6fde"/><text x="890" y="312" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">서울</text><circle cx="760" cy="110" r="7" fill="#2f6fde"/><text x="760" y="94" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">중국</text><circle cx="940" cy="138" r="7" fill="#2f6fde"/><text x="940" y="122" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2333">북경</text><line x1="719" y1="251" x2="880" y2="276" stroke="#e8772e" stroke-width="4" marker-end="url(#ah)"/><line x1="769" y1="111" x2="930" y2="136" stroke="#e8772e" stroke-width="4" marker-end="url(#ah)"/><line x1="710" y1="250" x2="760" y2="110" stroke="#c3cad6" stroke-width="2" stroke-dasharray="6 6"/><line x1="890" y1="278" x2="940" y2="138" stroke="#c3cad6" stroke-width="2" stroke-dasharray="6 6"/><text x="825" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#c95f1b">차이 벡터: 나라에서 수도로</text></svg><div class="row" style="margin-top:4px;"><div class="col box "><h3>벡터의 연산</h3><p class="small">왕 − 남자 + 여자 ≈ <b>여왕</b><br>서울 − 대한민국 + 중국 ≈ <b>북경</b></p></div><div class="col box "><h3>해석</h3><p class="small">같은 관계에 있는 두 쌍을 잇는 벡터는 <b>대략 평행</b>하다 (word2vec, 2013)</p></div><div class="col box accent"><h3>주의</h3><p class="small">말뭉치의 <b>사회적 편향</b>도 같은 방식으로 들어온다. 직업 단어가 특정 성별 쪽으로 기우는 사례가 보고되었다</p></div></div>
 </section>
-<section class="slide " data-notes="약 2분. 앞 장 탐색에서 배가 중간에 놓인 이유를 연결한다. 해결 방법은 말하지 않고 4차시의 질문으로 남긴다.">
+<section class="slide " data-notes="약 2분. 사전에는 배가 몇 가지로 나오는지 한 명에게 묻고, 어휘에는 몇 개가 있을지 다시 묻는다. 정확히는 앞에 공백이 붙었는지에 따라 번호가 다른 토큰이 있을 수 있지만, 뜻에 따라 나뉘지는 않는다. 앞의 최근접 탐색에서 배가 중간에 놓인 이유가 여기에 있다.">
 <div class="kicker">정적 임베딩의 한계</div>
-<h2>한 토큰에는 벡터가 하나뿐이다</h2>
-<div class="row" style="margin-top:0px;"><div class="col box "><h3>"달콤한 <b>배</b>를 먹었다"</h3><p class="small">과일을 뜻한다</p></div><div class="col box "><h3>"항구에 <b>배</b>가 들어왔다"</h3><p class="small">선박을 뜻한다</p></div><div class="col box "><h3>"점심을 굶어 <b>배</b>가 고프다"</h3><p class="small">신체를 뜻한다</p></div></div><div class="box accent" style="margin-top:30px"><p class="mid">임베딩 행렬은 세 문장에서 <b>같은 행</b>을 꺼낸다. 세 가지 뜻이 벡터 하나에 섞여 있다</p></div><p class="mid" style="margin-top:26px">문장마다 다른 벡터가 필요하다면, 꺼낸 벡터를 <b>주변 단어에 맞게 수정하는 계산</b>이 뒤따라야 한다. 이 계산이 2일차의 주제다</p>
+<h2>어휘에는 "배"가 하나뿐이다</h2>
+<div class="row" style="margin-top:0px;"><div class="col box "><h3>"달콤한 <b>배</b>"</h3><p class="small">과일을 뜻한다</p></div><div class="col box "><h3>"바다의 <b>배</b>"</h3><p class="small">선박을 뜻한다</p></div><div class="col box "><h3>"<b>배</b>가 고프다"</h3><p class="small">신체의 일부를 뜻한다</p></div></div><div class="row" style="margin-top:24px;"><div class="col box "><h3>어휘에는 몇 개가 있는가?</h3><p class="small">국어사전에는 배의 뜻이 여러 개로 나뉘어 있지만, 토큰의 어휘에는 "배"라는 <b>글자 하나</b>만 있다. 번호도 벡터도 하나다</p></div><div class="col box accent"><h3>그 벡터는 무엇을 담는가?</h3><p class="small">임베딩 행렬은 세 경우에 모두 <b>같은 행</b>을 꺼낸다. 여러 뜻이 벡터 하나에 함께 담겨 있다</p></div></div><div class="box accent" style="margin-top:26px"><p class="mid">뜻을 정하는 것은 단어가 아니라 <b>문맥</b>이다. 꺼낸 벡터를 주변 단어에 맞게 갱신하는 계산이 뒤따라야 한다</p></div><p class="mid" style="margin-top:20px">이 계산이 2일차의 주제인 어텐션이다. "달콤한 배"와 "바다의 배"는 2일 1차시에서 직접 계산한다</p>
 </section>
 <section class="slide " data-notes="약 3분. 정상 기록은 평균 15℃, 60%, 표준편차 5℃, 10%로 두었다. 단위가 다른 축을 그대로 더하면 안 되는 이유를 한 명에게 묻는다. 기준값 3은 설계자가 정하는 값이며, 낮추면 오경보가 늘어난다.">
-<div class="kicker">IoT 적용</div>
-<h2>센서 상태를 벡터로 두면 이상을 거리로 감지한다</h2>
+<div class="kicker">응용 예</div>
+<h2>벡터의 거리로 평소와 다른 측정값을 찾는다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1.15"><svg id="an" viewBox="0 0 560 380" width="100%" role="img" aria-label="정상 범위와 현재 센서 상태"></svg></div><div class="col" style="flex:1"><label class="sl"><span>온도 (℃)</span><input type="range" id="anT" min="-20" max="35" step="1" value="15" aria-label="온도 (℃)"><b id="anTV"></b></label><label class="sl"><span>습도 (%)</span><input type="range" id="anH" min="20" max="100" step="1" value="60" aria-label="습도 (%)"><b id="anHV"></b></label><div id="ano" style="margin-top:16px;"></div><p class="small" style="margin-top:16px">정상 기록의 평균에서 얼마나 떨어졌는지를 <b>표준편차 단위</b>로 잰다. 여기서는 크기가 의미를 가지므로 코사인이 아니라 거리를 쓴다</p></div></div>
 </section>
 <section class="slide " data-notes="약 3분. 문제마다 한 명씩 답하고, 다음 학생이 이유를 설명한다.">
@@ -102,10 +102,10 @@
 <h2>배운 내용을 적용해 보자</h2>
 <table class="qa" style="margin-top:0px"><tr><th>문제</th><th>풀이 (클릭하면 보인다)</th></tr><tr><td><b>1.</b> 원-핫 벡터로 표현한 서로 다른 두 토큰의 코사인 유사도는?</td><td><span class="reveal" onclick="this.classList.add('shown')">내적이 0이므로 <b>항상 0</b>이다</span></td></tr><tr><td><b>2.</b> |V| = 1,000, d = 64인 임베딩 행렬을 32비트 실수로 저장하면 몇 KB인가?</td><td><span class="reveal" onclick="this.classList.add('shown')">1,000 × 64 × 4바이트 = 256,000바이트 = <b>256KB</b></span></td></tr><tr><td><b>3.</b> a를 −2배 하면 b와의 내적과 코사인 유사도는 어떻게 바뀌는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">내적은 <b>−2배</b>, 코사인 유사도는 <b>부호만</b> 바뀐다</span></td></tr></table>
 </section>
-<section class="slide" data-notes="약 1분. 전체 구조에서 ②가 끝났다. ③은 2일차로 미루고 ④와 ⑤로 넘어간다고 안내한다."><div class="center"><div class="kicker">2차시 정리</div><div class="big-q" style="font-size:48px">임베딩은 토큰을 <span class="hl">의미가 방향으로 나타나는</span><br>벡터로 바꾼다</div><p class="sub" style="margin-top:32px">입력의 준비가 끝났다. 모델이 계산을 마치면 그 결과에서 답은 어떻게 나오는가? → 3차시</p></div></section>
+<section class="slide" data-notes="약 1분. 전체 구조에서 ②가 끝났다. ③은 2일차로 미루고 ④와 ⑤로 넘어간다고 안내한다."><div class="center"><div class="kicker">1일 2차시 정리</div><div class="big-q" style="font-size:48px">임베딩은 토큰을 <span class="hl">의미가 방향으로 나타나는</span><br>벡터로 바꾼다</div><p class="sub" style="margin-top:32px">입력의 준비가 끝났다. 모델이 계산을 마치면 그 결과에서 답은 어떻게 나오는가? → 1일 3차시</p></div></section>
 
 </div></div>
-<script src="../../assets/deck.js?v=1"></script>
+<script src="../../assets/deck.js?v=2"></script>
 <script>
 (function(){
   const E=[[.2,-.5,.1,.9],[.7,.1,-.3,.4],[-.6,.8,.5,-.2],[.3,.3,-.9,.6],[-.1,-.7,.2,.5]],W=['고양이','강아지','제주','바다','자동차'],r=2;

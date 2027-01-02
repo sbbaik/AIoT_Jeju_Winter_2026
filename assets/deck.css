@@ -124,9 +124,13 @@ table.qa td{padding:14px 12px;font-size:22px;line-height:1.5;vertical-align:top}
 .formula{padding:10px 0}
 .formula i{font-style:italic}
 pre{font:20px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,"Malgun Gothic",monospace;background:#f6f7f9;border:1.5px solid var(--line);border-radius:12px;padding:18px 22px;white-space:pre;overflow:hidden;color:#1b2333}
+pre,.mono,code{font-variant-ligatures:none}
 pre i{font-style:normal;color:#6b7688}pre b{color:#2f6fde;font-weight:700}
 .goals{margin-top:6px}.goals li{font-size:27px;margin:12px 0}
 .parts{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}.parts span{font-size:19px;font-weight:700;color:var(--sub);border:1.5px solid var(--line);border-radius:99px;padding:8px 18px}
+.ord{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.ord>div{display:flex;gap:14px;align-items:center;background:#f6f7f9;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px}.ord>div>b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center}.ord p{font-size:19px;line-height:1.4;color:var(--sub);word-break:keep-all}.ord strong{font-size:21px;color:var(--ink)}
+.adv{display:inline-block;margin-left:12px;font-size:15px;font-weight:700;color:#2f6fde;border:1.5px solid #9cc0ff;border-radius:99px;padding:2px 12px;letter-spacing:0}
+.say{background:#eef1f5;border-radius:16px;padding:12px 18px;font-size:22px;line-height:1.45;margin-bottom:12px}.say.me{background:#fdf0e6;margin-left:60px}.say b{display:block;font-size:16px;color:var(--sub)}
 .map{display:grid;grid-template-columns:110px 1fr 1fr 1fr;gap:12px}
 .map>div{border-radius:12px;padding:16px 18px;border:1.5px solid var(--line);min-height:98px;display:flex;flex-direction:column;justify-content:center}
 .map small{font-size:16px;color:var(--sub)}.map b{font-size:22px;word-break:keep-all;line-height:1.3}
