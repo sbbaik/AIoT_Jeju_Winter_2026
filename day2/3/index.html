@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6차시 규모와 추론 비용 · ChatGPT 분해하기</title>
+<title>2일차 3차시 규모와 추론 비용 · ChatGPT 분해하기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="../../assets/deck.css?v=1">
+<link rel="stylesheet" href="../../assets/deck.css?v=2">
 </head>
-<body data-foot="ChatGPT 분해하기 · 6차시 규모와 추론 비용" data-next="../../day3/1/">
+<body data-foot="ChatGPT 분해하기 · 2일차 3차시 규모와 추론 비용" data-next="../../day3/1/">
 <div id="progress"></div>
 <div id="stage"><div id="deck">
-<section class="slide title" data-notes="약 1분. 5차시에서 구조를 완성했다. 이번에는 그 구조를 실제 기기에서 실행하는 비용을 계산한다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 2일차 3교시 · 45분</div><h1><small>6차시</small>규모와 추론 비용</h1><p style="margin-top:26px;font-size:30px">이 구조를 실행하려면 얼마의 계산과 메모리가 필요한가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 11일 (월)</p></div></section>
+<section class="slide title" data-notes="약 1분. 2일 2차시에서 구조를 완성했다. 이번에는 그 구조를 실제 기기에서 실행하는 비용을 계산한다."><div class="center left"><div class="kicker">지능형 IoT 시스템 분석 및 설계 · 45분</div><h1><small>2일차 3차시</small>규모와 추론 비용</h1><p style="margin-top:26px;font-size:30px">이 구조를 실행하려면 얼마의 계산과 메모리가 필요한가?</p><p style="margin-top:22px;font-size:22px">2027년 1월 11일 (월)</p></div></section>
 <section class="slide " data-notes="약 1분. 열두 차시 가운데 현재 위치를 확인한다. 회색은 이미 다룬 차시다.">
 <div class="kicker">2일차의 질문</div>
 <h2>그 확률분포는 어떤 구조가 계산하는가?</h2>
-<div class="map"><div class="md"><b>1일차</b><small>1/8 금</small></div><div class="mc done"><small>1차시</small><b>토큰화</b></div><div class="mc done"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc done"><small>3차시</small><b>확률분포와 생성</b></div><div class="md cur"><b>2일차</b><small>1/11 월</small></div><div class="mc done"><small>4차시</small><b>Attention</b></div><div class="mc done"><small>5차시</small><b>Transformer 블록</b></div><div class="mc cur"><small>6차시</small><b>규모와 추론 비용</b></div><div class="md"><b>3일차</b><small>1/12 화</small></div><div class="mc"><small>7차시</small><b>합성곱 신경망(CNN)</b></div><div class="mc"><small>8차시</small><b>순환 신경망(RNN)</b></div><div class="mc"><small>9차시</small><b>Attention으로의 전환과 ViT</b></div><div class="md"><b>4일차</b><small>1/13 수</small></div><div class="mc"><small>10차시</small><b>신경망과 손실함수</b></div><div class="mc"><small>11차시</small><b>경사하강법과 역전파</b></div><div class="mc"><small>12차시</small><b>대규모 학습과 시스템 적용</b></div></div>
+<div class="map"><div class="md"><b>1일차</b><small>1/8 금</small></div><div class="mc done"><small>1차시</small><b>토큰화</b></div><div class="mc done"><small>2차시</small><b>임베딩과 벡터 공간</b></div><div class="mc done"><small>3차시</small><b>확률분포와 생성</b></div><div class="md cur"><b>2일차</b><small>1/11 월</small></div><div class="mc done"><small>1차시</small><b>어텐션(Attention)</b></div><div class="mc done"><small>2차시</small><b>Transformer 블록</b></div><div class="mc cur"><small>3차시</small><b>규모와 추론 비용</b></div><div class="md"><b>3일차</b><small>1/12 화</small></div><div class="mc"><small>1차시</small><b>컨볼루션 신경망(CNN)</b></div><div class="mc"><small>2차시</small><b>순환 신경망(RNN)</b></div><div class="mc"><small>3차시</small><b>어텐션으로의 전환과 ViT</b></div><div class="md"><b>4일차</b><small>1/13 수</small></div><div class="mc"><small>1차시</small><b>신경망과 손실함수</b></div><div class="mc"><small>2차시</small><b>경사하강법과 역전파</b></div><div class="mc"><small>3차시</small><b>대규모 학습</b></div></div>
 </section>
-<section class="slide " data-notes="약 1분. 아래 줄은 이번 차시의 진행 순서다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
+<section class="slide " data-notes="약 1분. 아래 표는 이번 차시의 진행 순서이며, 단계마다 답할 질문을 적었다. 코드는 읽기만 하고 작성하지 않는다. 질문은 학생을 차례로 지목해 묻는다.">
 <div class="kicker">학습 목표</div>
-<h2>이번 차시를 마치면 할 수 있어야 하는 일</h2>
-<ol class="goals"><li>모델의 구조 값으로 가중치 수와 메모리를 추정한다</li><li>문맥 길이에 따른 비용과 KV 캐시의 득실을 계산한다</li><li>요구 사항에 맞는 정밀도와 배치 위치를 선택한다</li></ol><div class="parts"><span>가중치 계산</span><span>양자화</span><span>O(n²)</span><span>KV 캐시</span><span>생성 속도</span><span>배치 설계</span></div>
+<h2>이번 차시의 학습 목표와 오늘의 순서</h2>
+<ol class="goals"><li>모델의 구조 값으로 가중치 수와 메모리를 추정한다</li><li>문맥 길이에 따른 비용과 KV 캐시의 득실을 계산한다</li><li>메모리와 대역폭으로 실행 가능 여부와 생성 속도를 추정한다</li></ol><div class="gcap" style="margin:26px 0 12px">오늘의 순서</div><div class="ord"><div><b>1</b><p><strong>가중치의 개수</strong><br>모델은 얼마나 큰가?</p></div><div><b>2</b><p><strong>양자화</strong><br>메모리를 어떻게 줄이는가?</p></div><div><b>3</b><p><strong>어텐션의 비용</strong><br>글이 길어지면 계산은 얼마나 늘어나는가?</p></div><div><b>4</b><p><strong>KV 캐시</strong><br>같은 계산의 반복을 어떻게 피하는가?</p></div><div><b>5</b><p><strong>생성 속도</strong><br>답이 나오는 속도는 무엇이 정하는가?</p></div><div><b>6</b><p><strong>효율화와 응용</strong><br>비용을 줄이면 무엇을 잃는가?</p></div></div>
 </section>
-<section class="slide " data-notes="약 2분. 컴퓨터구조 수업의 폰 노이만 병목을 떠올리게 한다. 온실에 설치할 기기를 고른다면 무엇부터 확인할지 한 명에게 묻고, 마지막 사례에서 다시 답하게 한다.">
-<div class="kicker">두 가지 자원</div>
-<h2>모델을 실행하려면 메모리와 계산이 필요하다</h2>
+<section class="slide " data-notes="약 2분. 컴퓨터구조 수업의 폰 노이만 병목을 떠올리게 한다. 어떤 모델을 자신의 노트북에서 실행하려면 무엇부터 확인해야 할지 한 명에게 묻는다.">
+<div class="kicker">세 가지 자원</div>
+<h2>추론 비용은 메모리, 계산량, 대역폭으로 나누어 추정한다</h2>
 <div class="row" style="margin-top:0px;"><div class="col box "><h3>메모리</h3><p class="small">가중치를 모두 올려 두어야 한다. 부족하면 <b>실행 자체가 불가능</b>하다</p></div><div class="col box "><h3>계산량</h3><p class="small">토큰 하나를 생성할 때마다 모든 층을 지난다. 부족하면 <b>느려진다</b></p></div><div class="col box accent"><h3>메모리 대역폭</h3><p class="small">가중치를 메모리에서 읽어 오는 속도다. 생성 단계에서는 이것이 <b>병목</b>이 되기 쉽다</p></div></div><div class="box accent" style="margin-top:32px"><p class="mid">이번 차시의 목표: 공개된 구조 값(L, d, h, |V|)만으로 세 자원을 <b>직접 추정</b>한다</p></div><p class="small" style="margin-top:24px">ChatGPT에 쓰이는 최신 모델의 크기는 공개되지 않았으므로 GPT-2와 GPT-3의 공개 자료로 계산한다</p>
 </section>
-<section class="slide " data-notes="약 3분. 두 항의 계수 4와 8이 어디서 나오는지 한 명씩 설명하게 한다. 출력층은 임베딩을 공유하므로 더하지 않는다. 편향은 attention에서 블록마다 3,072개, FFN에서 3,840개다.">
+<section class="slide " data-notes="약 3분. 두 항의 계수 4와 8이 어디서 나오는지 한 명씩 설명하게 한다. 출력층은 임베딩을 공유하므로 더하지 않는다. 편향은 어텐션에서 블록마다 3,072개, FFN에서 3,840개다.">
 <div class="kicker">가중치의 개수</div>
-<h2>GPT-2 small을 부품별로 센다</h2>
-<table class="tight" style="margin-top:0px"><tr><th>부품</th><th>계산</th><th class="num">개수</th></tr><tr><td>토큰 임베딩</td><td>50,257 × 768</td><td class="num">38,597,376</td></tr><tr><td>위치 임베딩</td><td>1,024 × 768</td><td class="num">786,432</td></tr><tr><td>Attention × 12</td><td>(4 × 768² + 편향) × 12</td><td class="num">28,348,416</td></tr><tr><td>FFN × 12</td><td>(2 × 768 × 3,072 + 편향) × 12</td><td class="num">56,669,184</td></tr><tr><td>층 정규화</td><td>768 × 2 × 25</td><td class="num">38,400</td></tr><tr class="hi"><td>합계</td><td></td><td class="num"><b>124,439,808</b></td></tr></table><div class="row" style="margin-top:22px;"><div class="col box "><h3>Attention의 4d²</h3><p class="small">W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W<sub>O</sub>가 모든 head를 합쳐 각각 d × d다</p></div><div class="col box "><h3>FFN의 8d²</h3><p class="small">d → 4d와 4d → d, 두 행렬이 각각 4d²다</p></div></div>
+<h2>GPT-2 small의 가중치는 약 1억 2,400만 개다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>부품</th><th>계산</th><th class="num">개수</th></tr><tr><td>토큰 임베딩</td><td>50,257 × 768</td><td class="num">38,597,376</td></tr><tr><td>위치 임베딩</td><td>1,024 × 768</td><td class="num">786,432</td></tr><tr><td>어텐션 × 12</td><td>(4 × 768² + 편향) × 12</td><td class="num">28,348,416</td></tr><tr><td>FFN × 12</td><td>(2 × 768 × 3,072 + 편향) × 12</td><td class="num">56,669,184</td></tr><tr><td>층 정규화</td><td>768 × 2 × 25</td><td class="num">38,400</td></tr><tr class="hi"><td>합계</td><td></td><td class="num"><b>124,439,808</b></td></tr></table><div class="row" style="margin-top:22px;"><div class="col box "><h3>어텐션의 4d²</h3><p class="small">W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W<sub>O</sub>가 모든 head를 합쳐 각각 d × d다</p></div><div class="col box "><h3>FFN의 8d²</h3><p class="small">d → 4d와 4d → d, 두 행렬이 각각 4d²다</p></div></div>
 </section>
 <section class="slide " data-notes="약 3분. GPT-3의 세 값을 학생이 계산기로 구하게 한다. 12 × 96 × 12,288² ≈ 1.739 × 10¹¹이다. 몇 개의 공개 값만으로 전체 규모를 1% 이내로 맞출 수 있다는 점을 강조한다.">
 <div class="kicker">추정식</div>
@@ -38,63 +38,58 @@
 </section>
 <section class="slide " data-notes="약 3분. 먼저 강의실 노트북의 메모리를 기준으로 어디까지 실행할 수 있을지 한 명에게 예측하게 한다. 가중치만의 크기이며, 실행할 때는 KV 캐시와 작업 공간이 추가로 필요하다.">
 <div class="kicker">실험</div>
-<h2>구조를 바꾸며 필요한 메모리를 추정한다</h2>
+<h2>L, d, 정밀도가 필요한 메모리를 결정한다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><label class="sl"><span>블록 수 L</span><input type="range" id="pL" min="2" max="96" step="2" value="12" aria-label="블록 수 L"><b id="pLV"></b></label><label class="sl"><span>차원 d</span><input type="range" id="pD" min="256" max="12288" step="256" value="768" aria-label="차원 d"><b id="pDV"></b></label><label class="sl"><span>정밀도</span><input type="range" id="pB" min="0" max="3" step="1" value="1" aria-label="정밀도"><b id="pBV"></b></label><div class="btns" style="margin-top:18px"><button class="btn ghost" data-p="12,768">GPT-2 small</button><button class="btn ghost" data-p="32,4096">L = 32, d = 4,096</button><button class="btn ghost" data-p="96,12288">GPT-3</button></div><p class="small" style="margin-top:16px">어휘 크기는 50,257로 고정했다</p></div><div class="col" style="flex:1"><div id="pO" style="margin-top:0px;"></div></div></div>
 </section>
 <section class="slide " data-notes="약 2분. 1GB는 10의 9제곱 바이트로 계산했다. 학습과 추론에서 요구하는 정밀도가 다른 이유를 한 명에게 설명하게 한다. 배율은 다음 장에서 직접 계산한다.">
 <div class="kicker">수의 표현</div>
-<h2>정밀도를 낮추면 메모리가 줄어든다</h2>
+<h2>수의 정밀도를 낮추면 필요한 메모리가 줄어든다</h2>
 <table class="tight" style="margin-top:0px"><tr><th>형식</th><th class="num">비트</th><th>구성</th><th class="num">70억 개 모델의 크기</th></tr><tr><td>FP32</td><td class="num">32</td><td>부호 1 + 지수 8 + 가수 23</td><td class="num">28 GB</td></tr><tr><td>FP16</td><td class="num">16</td><td>부호 1 + 지수 5 + 가수 10</td><td class="num">14 GB</td></tr><tr><td>INT8</td><td class="num">8</td><td>정수 256단계 + 배율</td><td class="num">7 GB</td></tr><tr class="hi"><td>INT4</td><td class="num">4</td><td>정수 16단계 + 배율</td><td class="num"><b>3.5 GB</b></td></tr></table><div class="row" style="margin-top:28px;"><div class="col box "><h3>학습</h3><p class="small">작은 변화량을 누적해야 하므로 <b>높은 정밀도</b>가 필요하다</p></div><div class="col box accent"><h3>추론</h3><p class="small">가중치가 고정되어 있어 낮은 정밀도로도 <b>비슷한 결과</b>를 얻는 경우가 많다</p></div></div>
 </section>
 <section class="slide " data-notes="약 3분. 비트 수를 바꾸며 오차를 관찰한다. 두 비트가 되면 대부분의 작은 값이 0이 되는 점을 한 명에게 설명하게 한다. 디지털 신호 처리의 양자화와 같은 개념이다.">
 <div class="kicker">양자화</div>
-<h2>실수를 정수 몇 단계로 근사한다</h2>
+<h2>양자화는 실수를 적은 단계의 정수로 근사한다</h2>
 <div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><label class="sl"><span>비트 수</span><input type="range" id="qB" min="2" max="8" step="1" value="4" aria-label="비트 수"><b id="qBV"></b></label><div id="qO" style="margin-top:8px;"></div></div><div class="col" style="flex:1.05"><div class="formula" style="font-size:32px;margin-top:0px"><i>q</i> = round(<i>w</i> / <i>s</i>), &nbsp; <i>w</i> ≈ <i>q</i> · <i>s</i></div><div class="col box "><h3>배율 s</h3><p class="small">가중치의 최대 절댓값 ÷ 표현할 수 있는 최대 정수로 정한다. 4비트이면 −7~7을 쓴다</p></div><div style="height:8px"></div><div class="col box "><h3>오차</h3><p class="small">한 값의 오차는 <b>최대 s ÷ 2</b>다. 비트를 하나 줄일 때마다 약 2배가 된다</p></div><div style="height:8px"></div><div class="col box accent"><h3>개선</h3><p class="small">유난히 큰 값 하나가 전체 오차를 키우므로 <b>묶음별로 s를 따로</b> 둔다</p></div></div></div>
 </section>
 <section class="slide " data-notes="약 3분. 마스크 때문에 실제로는 절반 정도만 필요하지만 증가율은 같다. n이 d보다 훨씬 커지는 순간 어느 항이 커지는지 한 명에게 묻는다. 점근 표기를 실제 시스템 분석에 쓰는 예다.">
-<div class="kicker">Attention의 비용</div>
-<h2>토큰이 2배가 되면 비교는 4배가 된다</h2>
-<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><svg id="n2" viewBox="0 0 560 330" width="100%" role="img" aria-label="토큰 수에 따른 비교 횟수"></svg><label class="sl"><span>토큰 수 n</span><input type="range" id="nS" min="100" max="8000" step="100" value="2000" aria-label="토큰 수 n"><b id="nSV"></b></label></div><div class="col" style="flex:1"><table class="tight" style="margin-top:0px"><tr><th class="num">토큰 수</th><th class="num">비교하는 쌍 n²</th></tr><tr><td class="num">1,000</td><td class="num">100만</td></tr><tr><td class="num">2,000</td><td class="num">400만</td></tr><tr><td class="num">10,000</td><td class="num">1억</td></tr><tr><td class="num">100,000</td><td class="num">100억</td></tr></table><div style="height:16px"></div><div class="col box accent"><h3>비용의 구성</h3><p class="small">Attention은 <b>O(n² d)</b>, FFN은 <b>O(n d²)</b>다. 문장이 짧으면 FFN이, 길면 attention이 지배한다</p></div></div></div>
+<div class="kicker">어텐션의 비용</div>
+<h2>어텐션의 비교 횟수는 토큰 수의 제곱에 비례한다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><svg id="n2" viewBox="0 0 560 330" width="100%" role="img" aria-label="토큰 수에 따른 비교 횟수"></svg><label class="sl"><span>토큰 수 n</span><input type="range" id="nS" min="100" max="8000" step="100" value="2000" aria-label="토큰 수 n"><b id="nSV"></b></label></div><div class="col" style="flex:1"><table class="tight" style="margin-top:0px"><tr><th class="num">토큰 수</th><th class="num">비교하는 쌍 n²</th></tr><tr><td class="num">1,000</td><td class="num">100만</td></tr><tr><td class="num">2,000</td><td class="num">400만</td></tr><tr><td class="num">10,000</td><td class="num">1억</td></tr><tr><td class="num">100,000</td><td class="num">100억</td></tr></table><div style="height:16px"></div><div class="col box accent"><h3>비용의 구성</h3><p class="small">어텐션은 <b>O(n² d)</b>, FFN은 <b>O(n d²)</b>다. 문장이 짧으면 FFN이, 길면 어텐션이 지배한다</p></div></div></div>
 </section>
 <section class="slide " data-notes="약 4분. 새 토큰을 생성할 때 앞 토큰의 K와 V는 바뀌지 않는다. 마스크 덕분에 앞 토큰은 뒤 토큰의 영향을 받지 않기 때문이라는 이유를 한 명에게 설명하게 한다. 동적 계획법의 메모이제이션과 같은 발상이다.">
 <div class="kicker">KV 캐시</div>
-<h2>이미 계산한 Key와 Value를 다시 쓴다</h2>
+<h2>KV 캐시는 계산한 Key와 Value를 저장해 재사용한다</h2>
 <div class="player" id="kv" style="margin-top:0px"></div>
 </section>
 <section class="slide " data-notes="약 3분. 계수 2는 K와 V 두 가지를 뜻한다. 첫 상자를 계산하게 한 뒤 두 번째 상자의 결과를 예측하게 한다. 시간과 공간을 맞바꾸는 전형적인 사례다.">
 <div class="kicker">캐시의 대가</div>
-<h2>계산을 줄이는 대신 메모리를 쓴다</h2>
-<div class="formula" style="font-size:40px;margin-top:0px">캐시 크기 = 2 · <i>L</i> · <i>n</i> · <i>d</i> · (바이트)</div><div class="row" style="margin-top:14px;"><div class="col box "><h3>손계산</h3><p class="small">L = 32, d = 4,096, FP16이면 토큰 하나에<br>2 × 32 × 4,096 × 2바이트 = <span class="reveal" onclick="this.classList.add('shown')"><b>524,288바이트 ≈ 0.5MB</b></span></p></div><div class="col box accent"><h3>긴 문맥</h3><p class="small">토큰 8,192개이면 <span class="reveal" onclick="this.classList.add('shown')"><b>약 4.3GB</b></span>가 된다. 4비트로 줄인 70억 개 모델의 가중치(3.5GB)보다 크다</p></div></div><table class="tight" style="margin-top:26px"><tr><th></th><th>캐시 없음</th><th>캐시 사용</th></tr><tr><td>토큰 n개를 생성하는 동안 처리하는 입력</td><td>1 + 2 + … + n = n(n+1)/2</td><td>n</td></tr><tr><td>추가 메모리</td><td>없음</td><td>n에 비례</td></tr></table><p class="small" style="margin-top:20px">여러 head가 K와 V를 공유하게 하여 캐시를 줄이는 구조(grouped-query attention)도 널리 쓰인다</p>
+<h2>KV 캐시는 계산을 줄이는 대신 메모리를 사용한다</h2>
+<div class="formula" style="font-size:40px;margin-top:0px">캐시 크기 = 2 · <i>L</i> · <i>n</i> · <i>d</i> · (바이트)</div><div class="row" style="margin-top:14px;"><div class="col box "><h3>손계산</h3><p class="small">L = 32, d = 4,096, FP16이면 토큰 하나에<br>2 × 32 × 4,096 × 2바이트 = <span class="reveal" onclick="this.classList.add('shown')"><b>524,288바이트 ≈ 0.5MB</b></span></p></div><div class="col box accent"><h3>긴 문맥</h3><p class="small">토큰 8,192개이면 <span class="reveal" onclick="this.classList.add('shown')"><b>약 4.3GB</b></span>가 된다. 4비트로 줄인 70억 개 모델의 가중치(3.5GB)보다 크다</p></div></div><table class="tight" style="margin-top:26px"><tr><th></th><th>캐시 없음</th><th>캐시 사용</th></tr><tr><td>토큰 n개를 생성하는 동안 처리하는 입력</td><td>1 + 2 + … + n = n(n+1)/2</td><td>n</td></tr><tr><td>추가 메모리</td><td>없음</td><td>n에 비례</td></tr></table><p class="small" style="margin-top:20px">여러 head가 K와 V를 공유하게 하여 캐시를 줄이는 구조(grouped-query 어텐션)도 널리 쓰인다</p>
 </section>
 <section class="slide " data-notes="약 3분. 상한을 어림한 값이며 실제 속도는 이보다 낮다. 대역폭은 환경별 대표적인 크기로 정한 예시다. 답이 한 글자씩 나타나는 이유가 연출이 아니라 생성 방식 때문이라는 점을 짚는다.">
 <div class="kicker">생성 속도</div>
-<h2>토큰마다 가중치 전체를 한 번 읽는다</h2>
+<h2>생성 속도의 상한은 메모리 대역폭이 정한다</h2>
 <div class="formula" style="font-size:38px;margin-top:0px">초당 생성 토큰 수 ≲ <span class="frac"><span>메모리 대역폭</span><span>가중치 크기</span></span></div><table class="tight" style="margin-top:6px"><tr><th>환경 (예시 값)</th><th class="num">대역폭</th><th class="num">3.5 GB 모델</th><th class="num">14 GB 모델</th></tr><tr><td>소형 보드</td><td class="num">약 10 GB/s</td><td class="num">약 3개</td><td class="num">메모리 부족</td></tr><tr><td>노트북</td><td class="num">약 50 GB/s</td><td class="num">약 14개</td><td class="num">약 4개</td></tr><tr><td>서버용 GPU</td><td class="num">약 2,000 GB/s</td><td class="num">약 570개</td><td class="num">약 140개</td></tr></table><div class="row" style="margin-top:24px;"><div class="col box "><h3>첫 토큰까지의 시간</h3><p class="small">입력 전체를 한꺼번에 처리한다. <b>계산 성능</b>이 좌우한다</p></div><div class="col box accent"><h3>이후의 토큰</h3><p class="small">하나씩 순서대로 생성한다. <b>대역폭</b>이 좌우한다</p></div></div>
 </section>
-<section class="slide " data-notes="약 2분. 실시간 경보 시스템이라면 어떤 방법이 부적합한지 한 명에게 묻는다. 답의 예: 묶음 처리는 지연 시간을 늘린다.">
+<section class="slide " data-notes="약 3분. 대화처럼 응답이 빨라야 하는 경우에 어떤 방법이 불리한지 한 명에게 묻는다. 답의 예: 묶음 처리는 개별 응답을 늦출 수 있다. 증류(distillation)는 큰 모델의 확률분포를 작은 모델이 따라 하도록 학습시키는 방법이다.">
 <div class="kicker">효율을 높이는 방법</div>
-<h2>어느 자원을 줄이는지에 따라 구분한다</h2>
-<table class="tight" style="margin-top:0px"><tr><th>방법</th><th>줄이는 자원</th><th>원리</th><th>대가</th></tr><tr><td>양자화</td><td>메모리, 대역폭</td><td>수의 비트를 줄인다</td><td>정확도가 조금 낮아진다</td></tr><tr><td>증류</td><td>모든 자원</td><td>큰 모델의 출력을 작은 모델이 모방한다</td><td>추가 학습이 필요하다</td></tr><tr><td>묶음 처리(batching)</td><td>요청당 계산 시간</td><td>여러 요청을 함께 처리한다</td><td>개별 응답이 늦어질 수 있다</td></tr><tr><td>참조 범위 제한</td><td>attention 계산</td><td>가까운 토큰만 참조한다</td><td>먼 문맥을 놓친다</td></tr></table><p class="mid" style="margin-top:28px">공짜인 방법은 없다. <b>무엇을 포기할 수 있는지</b>는 시스템의 요구 사항이 결정한다</p>
-</section>
-<section class="slide " data-notes="약 2분. 병원, 농장, 공장 가운데 하나를 골라 어느 쪽이 적합한지 두 명에게 차례로 묻고 근거를 비교한다.">
-<div class="kicker">배치 위치</div>
-<h2>기기에서 실행할 것인가, 서버에서 실행할 것인가</h2>
-<table class="tight" style="margin-top:0px"><tr><th>기준</th><th>기기(온디바이스)</th><th>서버(클라우드)</th></tr><tr><td>모델 크기</td><td>기기의 메모리로 제한된다</td><td>큰 모델을 쓸 수 있다</td></tr><tr><td>통신 장애</td><td>영향을 받지 않는다</td><td>동작하지 않는다</td></tr><tr><td>개인 정보</td><td>기록이 밖으로 나가지 않는다</td><td>전송과 보관의 책임이 생긴다</td></tr><tr><td>갱신</td><td>기기마다 배포해야 한다</td><td>한 번에 바꿀 수 있다</td></tr><tr><td>비용</td><td>기기 가격</td><td>사용량에 비례한 요금</td></tr></table><div class="box accent" style="margin-top:28px"><p class="mid">혼합 구성: 기기에서 <b>판정</b>하고, 필요한 경우에만 서버에 <b>설명과 분석</b>을 요청한다</p></div>
+<h2>비용을 줄이는 방법마다 대가가 다르다</h2>
+<table class="tight" style="margin-top:0px"><tr><th>방법</th><th>줄이는 자원</th><th>원리</th><th>대가</th></tr><tr><td>양자화</td><td>메모리, 대역폭</td><td>수의 비트를 줄인다</td><td>정확도가 조금 낮아진다</td></tr><tr><td>증류</td><td>모든 자원</td><td>큰 모델의 출력을 작은 모델이 모방한다</td><td>추가 학습이 필요하다</td></tr><tr><td>묶음 처리(batching)</td><td>요청당 계산 시간</td><td>여러 요청을 함께 처리한다</td><td>개별 응답이 늦어질 수 있다</td></tr><tr><td>참조 범위 제한</td><td>어텐션 계산</td><td>가까운 토큰만 참조한다</td><td>먼 문맥을 놓친다</td></tr></table><p class="mid" style="margin-top:28px">정확도, 지연 시간, 문맥의 길이 가운데 <b>무엇을 양보할지</b>에 따라 방법이 달라진다</p>
 </section>
 <section class="slide " data-notes="약 4분. 간격을 1초로 바꾸면 토큰과 비교 횟수가 어떻게 되는지 먼저 예측하게 한다. 간격이 60분의 1이면 토큰은 60배, 쌍은 3,600배다. 요약이 정보를 잃는 지점을 한 명에게 찾게 한다.">
-<div class="kicker">설계 사례</div>
-<h2>감귤 하우스의 하루치 기록을 분석하려면?</h2>
-<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><label class="sl"><span>센서 수</span><input type="range" id="uN" min="1" max="20" step="1" value="4" aria-label="센서 수"><b id="uNV"></b></label><label class="sl"><span>기록 간격(초)</span><input type="range" id="uT" min="1" max="600" step="1" value="60" aria-label="기록 간격(초)"><b id="uTV"></b></label><label class="sl"><span>기록당 토큰</span><input type="range" id="uK" min="5" max="40" step="1" value="11" aria-label="기록당 토큰"><b id="uKV"></b></label><p class="small" style="margin-top:14px">기록 형식은 1차시의 CSV(11토큰)를 기준으로 했다</p></div><div class="col" style="flex:1"><div id="uO" style="margin-top:0px;"></div></div></div><div class="row" style="margin-top:24px;"><div class="col box "><h3>줄이는 방법</h3><p class="small">기록 간격 확대, 구간별 평균, <b>변화가 있을 때만</b> 기록</p></div><div class="col box accent"><h3>놓치는 것</h3><p class="small">평균을 내면 순간적인 급강하가 사라진다. <b>최솟값과 최댓값</b>을 함께 남긴다</p></div></div>
+<div class="kicker">응용 예</div>
+<h2>기록 간격을 60분의 1로 줄이면 비교 횟수는 3,600배가 된다</h2>
+<div class="row" style="margin-top:0px;"><div class="col" style="flex:1"><label class="sl"><span>센서 수</span><input type="range" id="uN" min="1" max="20" step="1" value="4" aria-label="센서 수"><b id="uNV"></b></label><label class="sl"><span>기록 간격(초)</span><input type="range" id="uT" min="1" max="600" step="1" value="60" aria-label="기록 간격(초)"><b id="uTV"></b></label><label class="sl"><span>기록당 토큰</span><input type="range" id="uK" min="5" max="40" step="1" value="11" aria-label="기록당 토큰"><b id="uKV"></b></label><p class="small" style="margin-top:14px">기록 형식은 1일 1차시의 CSV(11토큰)를 기준으로 했다</p></div><div class="col" style="flex:1"><div id="uO" style="margin-top:0px;"></div></div></div><div class="row" style="margin-top:24px;"><div class="col box "><h3>줄이는 방법</h3><p class="small">기록 간격 확대, 구간별 평균, <b>변화가 있을 때만</b> 기록</p></div><div class="col box accent"><h3>놓치는 것</h3><p class="small">평균을 내면 순간적인 급강하가 사라진다. <b>최솟값과 최댓값</b>을 함께 남긴다</p></div></div>
 </section>
-<section class="slide " data-notes="약 4분. 조건마다 한두 명씩 묻는다. 답의 방향: 1은 FP16 14GB는 불가능하고 INT8 7GB는 캐시까지 더하면 빠듯하며 INT4가 현실적이다. 2는 기준값 비교 같은 규칙으로 즉시 판정하고 설명만 LLM이 맡는다. 3은 지연이 허용되므로 통신이 될 때 서버로 보낼 수 있다. 4는 실제 기록으로 만든 평가용 자료로 비교한다.">
-<div class="kicker">돌아가며 질문</div>
-<h2>요구 사항에서 구성을 결정한다</h2>
-<div class="row wrap" style="margin-top:0px"><div class="box"><h3>조건 1 · 통신이 자주 끊긴다</h3><p class="small">하우스 제어기의 메모리는 8GB다. 70억 개 모델을 어떤 정밀도로 올릴 수 있는가?</p></div><div class="box"><h3>조건 2 · 1초 안에 경보를 울려야 한다</h3><p class="small">LLM이 판정하는 구성은 적절한가? 아니라면 무엇으로 바꾸겠는가?</p></div><div class="box"><h3>조건 3 · 하루 기록 전체를 요약한다</h3><p class="small">기기와 서버 가운데 어디에서 처리하겠는가? 근거는 무엇인가?</p></div><div class="box"><h3>조건 4 · 모델을 교체한다</h3><p class="small">더 작은 모델로 바꾼 뒤 성능이 충분한지 어떻게 확인하겠는가?</p></div></div>
+<section class="slide " data-notes="약 4분. 문제마다 1분씩 계산한 뒤 한 명씩 답하게 한다. 12 × 32 × 4,096²은 6,442,450,944다.">
+<div class="kicker">확인 문제</div>
+<h2>배운 내용을 적용해 보자</h2>
+<table class="qa" style="margin-top:0px"><tr><th>문제</th><th>풀이 (클릭하면 보인다)</th></tr><tr><td><b>1.</b> L = 32, d = 4,096인 모델의 가중치 수는 약 몇 개인가? (어휘는 제외)</td><td><span class="reveal" onclick="this.classList.add('shown')">12 × 32 × 4,096² ≈ <b>64억 개</b></span></td></tr><tr><td><b>2.</b> 70억 개 모델을 메모리 8GB인 기기에 올리려면 어떤 정밀도가 필요한가?</td><td><span class="reveal" onclick="this.classList.add('shown')">FP16은 14GB라 불가능하고, INT8은 7GB라 캐시를 더하면 빠듯하다. <b>INT4(3.5GB)</b>가 현실적이다</span></td></tr><tr><td><b>3.</b> 입력이 2배로 길어지면 KV 캐시와 어텐션의 비교 횟수는 각각 몇 배가 되는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">캐시는 <b>2배</b>, 비교 횟수는 <b>4배</b>다</span></td></tr><tr><td><b>4.</b> 대역폭이 50GB/s인 노트북에서 3.5GB 모델은 초당 최대 몇 토큰을 생성하는가?</td><td><span class="reveal" onclick="this.classList.add('shown')">50 ÷ 3.5 ≈ <b>14개</b></span></td></tr></table>
 </section>
-<section class="slide" data-notes="약 1분. 2일차의 질문에 한 명이 한 문장으로 답하게 한 뒤 공개한다. 다음 수업은 내일 1/12 화요일이다."><div class="center"><div class="kicker">6차시 · 2일차 정리</div><div class="big-q" style="font-size:44px"><span class="hl">Transformer</span>가 문맥을 반영해 확률분포를 계산하며,<br>그 비용은 <span class="hl">d²와 n²</span>에 비례해 커진다</div><p class="sub" style="margin-top:32px">비용이 이렇게 큰데도 이 구조가 이전의 신경망을 대체한 이유는 무엇인가? → 3일차</p></div></section>
+<section class="slide" data-notes="약 1분. 2일차의 질문에 한 명이 한 문장으로 답하게 한 뒤 공개한다. 다음 수업은 내일 1/12 화요일이다."><div class="center"><div class="kicker">2일 3차시 · 2일차 정리</div><div class="big-q" style="font-size:44px"><span class="hl">Transformer</span>가 문맥을 반영해 확률분포를 계산하며,<br>그 비용은 <span class="hl">d²와 n²</span>에 비례해 커진다</div><p class="sub" style="margin-top:32px">비용이 이렇게 큰데도 이 구조가 이전의 신경망을 대체한 이유는 무엇인가? → 3일차</p></div></section>
 
 </div></div>
-<script src="../../assets/deck.js?v=1"></script>
+<script src="../../assets/deck.js?v=2"></script>
 <script>
 const PB=[['FP32',4],['FP16',2],['INT8',1],['INT4',.5]];
 function gb(b){return b>=1e9?nf(b/1e9,b<1e10?1:0)+' GB':nf(b/1e6,0)+' MB';}
@@ -112,7 +107,7 @@ on(['nS'],()=>{const n=+$('nS').value,X=v=>50+v/8000*490,Y=v=>295-v/64e6*270;$('
   return r('캐시 없음: 매번 처음부터 다시 계산한다',W.slice(0,k).map(w=>cell(w,'#f6b98c')).join(''),u)+r('KV 캐시: 새 토큰만 계산하고 나머지는 읽는다',W.slice(0,k).map((w,i)=>cell(w,i===k-1?'#f6b98c':'#e3e7ee')).join(''),k);};
  player('kv',W.map((_,i)=>[f(i+1),(i+1)+'번째 단계 · 주황색은 이번에 계산한 토큰, 회색은 저장된 K와 V를 읽은 토큰이다.'+(i===4?' 토큰이 1,000개이면 <b>500,500개와 1,000개</b>의 차이가 된다.':'')]),{h:250,ms:1400});})();
 on(['uN','uT','uK'],()=>{const a=+$('uN').value,t=+$('uT').value,k=+$('uK').value,n=Math.floor(86400/t)*a,T=n*k;$('uNV').textContent=a+'개';$('uTV').textContent=t+'초';$('uKV').textContent=k;
- const big=T*T>=1e12?nf(T*T/1e12,1)+'조':T*T>=1e8?nf(T*T/1e8,1)+'억':nf(T*T/1e4)+'만';$('uO').innerHTML=tbl(['하루 기준','값'],[['기록 수',nf(n)],['*','<b>토큰 수</b>','<b>'+nf(T)+'</b>'],['attention이 비교하는 쌍',big],['문맥 길이 128,000 기준',T<=128000?'한 번에 입력 가능':nf(Math.ceil(T/128000))+'번으로 나누어 입력']]);});
+ const big=T*T>=1e12?nf(T*T/1e12,1)+'조':T*T>=1e8?nf(T*T/1e8,1)+'억':nf(T*T/1e4)+'만';$('uO').innerHTML=tbl(['하루 기준','값'],[['기록 수',nf(n)],['*','<b>토큰 수</b>','<b>'+nf(T)+'</b>'],['어텐션이 비교하는 쌍',big],['문맥 길이 128,000 기준',T<=128000?'한 번에 입력 가능':nf(Math.ceil(T/128000))+'번으로 나누어 입력']]);});
 </script>
 </body>
 </html>
